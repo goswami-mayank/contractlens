@@ -1,0 +1,17 @@
+# Security and deployment notes
+
+Credentials remain in runtime environment configuration or ignored project-owned PostgreSQL runtime metadata. API keys, configured model values, password hashes, storage paths and provider exceptions are not returned by settings endpoints. Existing `.env` contents were not inspected or modified during implementation. Runtime code necessarily loads credentials to call providers.
+
+Authentication uses Argon2 password hashing, signed HTTP-only session cookies, SameSite Strict, expiring sessions and a database session-version check. Logout invalidates previous signed session cookies. Production cookies require HTTPS and production startup requires a secret key and PostgreSQL. All mutations, including login/register, require a session-bound CSRF token. HTML output uses Jinja autoescape; client-generated content is escaped; a restrictive CSP blocks external scripts and inline handlers.
+
+Roles restrict write, review and administration operations. All organization members can view their organization’s active contracts. This is organization isolation, not per-document matter-level access control. Original files and extracted pages require authentication and tenant authorization. Filename traversal cannot select a storage path. Unsupported file types, mismatched Office/PDF content, Office expansion bombs and macro-bearing Office files are rejected. Files are never executed. DOCX hyperlinks and embedded programs are not followed. Antivirus integration remains a deployment task.
+
+Source documents are untrusted data. AI prompts instruct models to ignore embedded instructions; structured outputs require validated source quotes. Prompt injection is also flagged as informational source content. Quote checking prevents invented evidence; it does not guarantee the correctness of a semantic interpretation. Human review remains required.
+
+Audit rows are append-only in application code and PostgreSQL migration 0001 adds a database trigger. A database administrator can alter triggers or data, so deploy a least-privilege application database role separate from the migration owner. The development cluster owner is intentionally convenient for local use; it is not a production access model.
+
+The in-memory login throttle is scoped to one process and resets on restart. It is not a distributed abuse-prevention service. The job runner also requires one application worker. Network-level request-body and per-tenant quotas should be enforced at the reverse proxy. A PDF can consume CPU/time during parsing despite byte/page limits; production should isolate conversion workers and apply OS resource limits.
+
+Local file/database encryption relies on host disk controls; application-level encryption, automated retention enforcement, SSO/MFA, password reset, email verification and centralized secret rotation are not included. Configure encrypted disks, backup encryption, retention and recovery processes before storing sensitive production agreements.
+
+To deploy: install Python 3.12+, install the tested requirements, configure an external PostgreSQL database, apply Alembic migrations with a migration-owner role, create an administrator with `python -m scripts.create_admin`, set `APP_ENV=production`, `SEED_DEMO=false`, a strong `APP_SECRET_KEY`, and HTTPS. Run Uvicorn behind a reverse proxy with body limits and a single worker until a durable job service is introduced. Monitor failed processing/semantic steps and configure backups. Do not expose the development demo workspace to the public internet.

@@ -1,0 +1,34 @@
+{% macro icon(name, size=20) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>
+{%- endmacro %}
+{% macro badge(text) -%}<span class="badge {{ text|lower|replace(' ', '-') }}">{{ text|replace('_',' ')|title }}</span>{%- endmacro %}
+{% macro empty(title, text='Try adjusting your filters or upload a contract to get started.') -%}<div class="empty">{{ icon('file',40) }}<h3>{{ title }}</h3><p>{{ text }}</p></div>{%- endmacro %}
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="csrf-token" content="{{ request.session.csrf }}"><title>{{ title|default('Sign in') }} · ContractLens AI</title><link rel="stylesheet" href="/static/css/app.css"><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><script src="/static/js/app.js" defer></script>{% block head %}{% endblock %}<link rel="stylesheet" href="/static/css/readability.css"></head>
+<body>
+{% if user %}
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="/dashboard"><span class="brandmark">{{ icon('scan',25) }}</span><span>ContractLens<span class="brand-ai">AI</span></span></a>
+ <div class="workspace"><span class="workspace-avatar">M</span><div><strong>{{ org.name.split(' · ')[0] }}</strong><small>Legal workspace</small></div>{{ icon('chevrons',15) }}</div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav aria-label="Main navigation">
+ {% for path, label, glyph in [('dashboard','Overview','grid'),('contracts','Contract library','folder'),('upload','Upload documents','upload'),('clauses','Clause explorer','layers'),('compare','Compare contracts','compare')] %}
+ <a href="/{{ path }}" class="nav-item {% if page==path or (page=='detail' and path=='contracts') %}active{% endif %}">{{ icon(glyph) }}<span>{{ label }}</span></a>{% endfor %}
+ <div class="nav-label">INTELLIGENCE</div>
+ {% for path,label,glyph in [('risks','Risk register','shield'),('obligations','Obligations','check-square'),('reviews','Review center','check-circle'),('assistant','AI assistant','sparkles'),('analytics','Analytics','chart'),('reports','Reports & exports','report')] %}
+ <a href="/{{ path }}" class="nav-item {% if page==path %}active{% endif %}">{{ icon(glyph) }}<span>{{ label }}</span>{% if path=='assistant' %}<span class="mini-new">NEW</span>{% endif %}</a>{% endfor %}
+ </nav>
+ <div class="sidebar-bottom"><a class="nav-item {% if page=='audit' %}active{% endif %}" href="/audit">{{ icon('clock') }}Activity & audit</a><a class="nav-item {% if page=='settings' %}active{% endif %}" href="/settings">{{ icon('settings') }}Settings</a>
+ {% if 'demo' in org.name|lower %}<a href="/demo" class="demo-card"><div>{{ icon('flask',17) }}<strong>Demo workspace</strong><span class="live-dot"></span></div><small>Explore with simulated contracts</small><span>Open demo center {{ icon('external',14) }}</span></a>{% endif %}
+ <div class="user-card"><span class="avatar">{{ user.name[0] }}{{ user.name.split(' ')[-1][0] }}</span><div><strong>{{ user.name }}</strong><small>{{ user.role }}</small></div><button class="icon-button" id="logout" title="Sign out">{{ icon('logout',18) }}</button></div></div>
+</aside>
+<div class="app-shell">
+<header class="topbar"><button class="icon-button mobile-menu" id="mobile-menu" aria-label="Toggle navigation">{{ icon('menu') }}</button><div class="breadcrumb">Workspace <span>/</span> <strong>{{ 'Contract library' if page=='detail' else title }}</strong></div><div class="top-actions"><form action="/contracts" class="global-search">{{ icon('search',18) }}<input name="q" placeholder="Search your contracts…" aria-label="Search your contracts"><kbd>/</kbd></form><a class="icon-button" href="/audit" title="Workspace activity">{{ icon('bell') }}</a><span class="top-divider"></span><span class="avatar small">{{ user.name[0] }}{{ user.name.split(' ')[-1][0] }}</span></div></header>
+<main id="main-content">
+{% block content %}{% endblock %}
+<footer class="app-footer"><span>ContractLens AI <span class="footer-dot">·</span> Intelligence with evidence.</span><span>AI insights support, and require, professional legal review.</span></footer>
+</main></div>
+{% else %}{% block auth %}{% endblock %}{% endif %}
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="review-dialog"><form id="review-form"><div class="dialog-header"><div><span class="eyebrow">HUMAN REVIEW</span><h2>Record your decision</h2></div><button type="button" class="icon-button close-dialog" aria-label="Close">{{ icon('x') }}</button></div><p id="review-title"></p><input type="hidden" name="finding_id"><label>Review decision<select name="status"><option>Accepted</option><option>Rejected</option><option>Not applicable</option><option>Escalated</option><option>Pending review</option></select></label><label>Human-reviewed severity<select name="severity"><option value="">Keep original classification</option>{% for s in ['CRITICAL','HIGH','MEDIUM','LOW','INFORMATIONAL'] %}<option>{{ s }}</option>{% endfor %}</select></label><label>Review note<textarea name="comment" rows="4" placeholder="Explain your assessment and any follow-up action…"></textarea></label><div class="notice">The original finding and evidence are preserved. Your decision is recorded in the audit trail.</div><button class="button primary" type="submit">Save review decision</button></form></dialog>
+</body></html>

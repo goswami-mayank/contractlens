@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+<g id="scan"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M8 8h8v8H8z"/></g>
+<g id="grid"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g>
+<g id="folder"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 9h18"/></g>
+<g id="file"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></g>
+<g id="upload"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></g>
+<g id="download"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></g>
+<g id="layers"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></g>
+<g id="compare"><path d="M3 5h7v14H3zM14 5h7v14h-7M6 9h1m-1 4h1m10-4h1m-1 4h1"/></g>
+<g id="shield"><path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7zM9 12l2 2 4-4"/></g>
+<g id="check-square"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-7"/></g>
+<g id="check-circle"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></g>
+<g id="sparkles"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4zM20 2v4m-2-2h4"/></g>
+<g id="chart"><path d="M3 3v18h18M7 16v-4m5 4V7m5 9v-6"/></g>
+<g id="report"><path d="M14 3H5v18h14V8zM14 3v5h5M8 16v-3m4 3v-5m4 5v-2"/></g>
+<g id="clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+<g id="settings"><path d="m9 3-.7 3-2.8 1-2.5 2 2 3-1 3 2.5 2.5 3-1 2.5 2 3-1 1-3 3-1V10l-3-1-1-3-3 1z"/><circle cx="12" cy="12" r="3"/></g>
+<g id="flask"><path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/></g>
+<g id="logout"><path d="M10 4H4v16h6m3-8h8m-4-4 4 4-4 4"/></g>
+<g id="search"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></g>
+<g id="bell"><path d="M18 8a6 6 0 0 0-12 0v6l-2 3h16l-2-3zM10 21h4"/></g>
+<g id="chevrons"><path d="m9 8 3-3 3 3m-6 8 3 3 3-3"/></g>
+<g id="chevron"><path d="m9 5 7 7-7 7"/></g>
+<g id="menu"><path d="M3 6h18M3 12h18M3 18h18"/></g>
+<g id="x"><path d="m6 6 12 12M6 18 18 6"/></g>
+<g id="plus"><path d="M12 4v16M4 12h16"/></g>
+<g id="external"><path d="M14 3h7v7m0-7L10 14M10 3H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-6"/></g>
+<g id="alert"><path d="m10.3 4-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0zM12 9v5m0 3h.01"/></g>
+<g id="info"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></g>
+<g id="lock"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></g>
+<g id="filter"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></g>
+</defs></svg>
