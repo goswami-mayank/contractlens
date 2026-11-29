@@ -142,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $$('[data-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.tab===name);b.setAttribute('aria-selected',String(b.dataset.tab===name));});
   }
   $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+  $$('[data-open-metadata]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();tab('metadata');$('#tab-metadata').scrollIntoView({behavior:'smooth'});}));
   function hashNavigation() {
     const id=location.hash.slice(1);if(!id)return;
     const el=document.getElementById(id);if(!el)return;

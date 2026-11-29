@@ -5,25 +5,30 @@ from pathlib import Path
 import secrets
 import re
 from fastapi import FastAPI, Request, Depends, HTTPException, UploadFile, File, Form, Query
-from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, FileResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import select, func, or_
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from pydantic import BaseModel, Field, ConfigDict
 from app.config import settings, ROOT
-from app.database import Base, engine, SessionLocal, Organization, User, Contract, Document, Page, Clause, Finding, Obligation, ReviewDecision, AnalysisRun, Comparison, Audit, Policy, ChatSession, ChatMessage
+from app.database import engine, SessionLocal, Organization, User, Contract, Document, Page, Clause, Finding, Obligation, ReviewDecision, AnalysisRun, Comparison, Audit, Policy, ChatSession, ChatMessage
 from app.security import get_db, current_user, require_write, require_role, hasher, verify_password, establish_session, check_rate, REVIEWERS, ADMINS, ROLES
-from app.services import audit, upload, latest_document, latest_ids, submit_job, compare_documents, retrieve, stored_path
+from app.services import audit, upload, latest_document, latest_ids, submit_job, compare_documents, retrieve
 from app.processing import DocumentError, TAXONOMY
 from app.demo import seed_portfolio, SCENARIOS, contract_text, render_sample
 from app.reports import export_rows
+from app.cloud import check_database, load_openai_key
+from app.storage import check_storage, read_document, StorageError
 
 
 @asynccontextmanager
 async def lifespan(app):
-    if settings.app_env != 'production':
-        Base.metadata.create_all(engine)
+    check_database()
+    check_storage()
+    load_openai_key()
     if settings.seed_demo and settings.app_env != 'production':
         seed_portfolio()
     with SessionLocal() as db:
@@ -38,11 +43,24 @@ templates = Jinja2Templates(directory=str(ROOT / 'app' / 'templates'))
 app.mount('/static', StaticFiles(directory=str(ROOT / 'app' / 'static')), name='static')
 
 
+@app.exception_handler(StorageError)
+async def storage_error(request, exc):
+    return JSONResponse({'detail': str(exc)}, status_code=503)
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_error(request, exc):
+    return JSONResponse({'detail': 'Database operation failed. Please try again later.'}, status_code=503)
+
+
 @app.middleware('http')
 async def csrf_and_headers(request: Request, call_next):
-    if 'csrf' not in request.session:
+    # Asset requests must not mint session cookies: parallel asset responses can
+    # otherwise overwrite a freshly rotated login/logout session in the browser.
+    session_route = not request.url.path.startswith('/static/') and request.url.path != '/health'
+    if session_route and 'csrf' not in request.session:
         request.session['csrf'] = secrets.token_urlsafe(32)
-    if request.method not in ('GET', 'HEAD', 'OPTIONS'):
+    if session_route and request.method not in ('GET', 'HEAD', 'OPTIONS'):
         provided = request.headers.get('x-csrf-token', '')
         if not secrets.compare_digest(provided, request.session['csrf']):
             return JSONResponse({'detail': 'Invalid CSRF token. Refresh the page and try again.'}, 403)
@@ -89,8 +107,11 @@ class RegisterInput(LoginInput):
 
 @app.get('/health')
 def health():
-    with SessionLocal() as db:
-        db.execute(select(1))
+    try:
+        with SessionLocal() as db:
+            db.execute(select(1))
+    except SQLAlchemyError:
+        return JSONResponse({'status': 'unavailable', 'database': engine.dialect.name}, status_code=503)
     return {'status': 'ok', 'database': engine.dialect.name}
 
 
@@ -108,13 +129,17 @@ def register(data: RegisterInput, request: Request, db=Depends(get_db)):
     if db.scalar(select(User.id).where(User.email == email)):
         raise HTTPException(409, 'An account with that email already exists.')
     org = Organization(name=data.organization)
-    db.add(org)
-    db.flush()
-    user = User(org_id=org.id, name=data.name, email=email, password_hash=hasher.hash(data.password), role='Organization Admin')
-    db.add(user)
-    db.flush()
-    audit(db, org.id, user.id, 'User registered', user.id)
-    db.commit()
+    try:
+        db.add(org)
+        db.flush()
+        user = User(org_id=org.id, name=data.name, email=email, password_hash=hasher.hash(data.password), role='Organization Admin')
+        db.add(user)
+        db.flush()
+        audit(db, org.id, user.id, 'User registered', user.id)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, 'An account with that email already exists.') from None
     establish_session(request, user)
     return {'ok': True}
 
@@ -294,7 +319,7 @@ async def upload_documents(files: list[UploadFile] = File(...), contract_id: str
     for file in files:
         content = await file.read(settings.max_upload_size_mb * 1024 * 1024 + 1)
         try:
-            doc, duplicate = upload(db, user, file.filename or 'document', content, contract_id or None, department[:60])
+            doc, duplicate = await run_in_threadpool(upload, db, user, file.filename or 'document', content, contract_id or None, department[:60])
         except DocumentError as exc:
             db.rollback()
             results.append({'filename': file.filename, 'error': str(exc)})
@@ -321,7 +346,9 @@ def download_document(document_id: str, user=Depends(current_user), db=Depends(g
     doc = get_document(db, user, document_id)
     audit(db, user.org_id, user.id, 'Document downloaded', doc.id)
     db.commit()
-    return FileResponse(stored_path(doc.storage_key), filename=doc.filename, media_type=doc.mime)
+    from urllib.parse import quote
+    return Response(read_document(doc.storage_key), media_type=doc.mime,
+                    headers={'Content-Disposition': "attachment; filename*=UTF-8''" + quote(doc.filename, safe='')})
 
 
 @app.get('/api/v1/documents/{document_id}/pages')
@@ -338,7 +365,7 @@ def preview_page(document_id: str, page_number: int, user=Depends(current_user),
     if doc.mime!='application/pdf':
         raise HTTPException(422,'Visual preview is available for PDFs. Other formats use logical text sections.')
     import pymupdf
-    with pymupdf.open(stored_path(doc.storage_key)) as pdf:
+    with pymupdf.open(stream=read_document(doc.storage_key), filetype='pdf') as pdf:
         if page_number<1 or page_number>len(pdf):
             raise HTTPException(404)
         image=pdf[page_number-1].get_pixmap(matrix=pymupdf.Matrix(1.3,1.3)).tobytes('png')
@@ -715,6 +742,7 @@ def page_view(request: Request, page: str, q: str = '', severity: str = '', depa
     if page == 'audit':
         context['events'] = list(db.execute(select(Audit, User.name).outerjoin(User, Audit.user_id == User.id).where(Audit.org_id == user.org_id).order_by(Audit.created_at.desc()).offset((p-1)*50).limit(50)))
     if page == 'settings':
+        context['credential_source'] = 'Supabase Vault' if settings.openai_key_source == 'vault' else 'Server environment'
         context['policy'] = db.scalar(select(Policy).where(Policy.org_id == user.org_id).order_by(Policy.version.desc()).limit(1))
         context['ai_configured'] = bool(settings.openai_api_key and settings.openai_model)
         context['db_kind'] = engine.dialect.name

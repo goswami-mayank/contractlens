@@ -2,8 +2,8 @@ from datetime import datetime, timezone
 from uuid import uuid4
 from sqlalchemy import create_engine, event, String, DateTime, ForeignKey, JSON, Text, Integer, Float, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
-from sqlalchemy.engine import URL
-from app.config import settings, ROOT
+from sqlalchemy.engine import URL, make_url
+from app.config import settings
 
 
 def uid():
@@ -212,7 +212,11 @@ class Embedding(Record, Base):
 
 
 def make_engine(url):
-    engine = create_engine(url, connect_args={'check_same_thread': False} if str(url).startswith('sqlite') else {}, pool_pre_ping=True)
+    url = make_url(url) if isinstance(url, str) else url
+    if url.drivername in ('postgres', 'postgresql'):
+        url = url.set(drivername='postgresql+psycopg')
+    connect_args = {'check_same_thread': False} if url.get_backend_name() == 'sqlite' else {'connect_timeout': 15, 'prepare_threshold': None}
+    engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True, pool_recycle=300, hide_parameters=True)
     if engine.dialect.name == 'sqlite':
         @event.listens_for(engine, 'connect')
         def pragmas(connection, _):
@@ -221,19 +225,30 @@ def make_engine(url):
     return engine
 
 
-(ROOT / 'data').mkdir(exist_ok=True)
-db_url = settings.database_url
-if not db_url and settings.database_user:
-    db_url = URL.create('postgresql+psycopg', username=settings.database_user, password=settings.database_password, host=settings.database_host, port=settings.database_port, database=settings.database_name, query={'sslmode': settings.database_sslmode})
-if not db_url and (ROOT / 'data' / '.postgres.json').exists():
-    import json
-    local_config = json.loads((ROOT / 'data' / '.postgres.json').read_text())
-    db_url = URL.create('postgresql+psycopg', username='contractlens', password=local_config['password'], host='127.0.0.1', port=local_config['port'], database='contractlens_db')
-if not db_url:
-    if settings.app_env == 'production':
-        raise RuntimeError('PostgreSQL configuration required in production')
-    db_url = 'sqlite:///' + (ROOT / 'data' / 'contractlens.db').as_posix()
-engine = make_engine(db_url)
+def database_url(config=settings):
+    raw = config.supabase_database_url or config.database_url
+    if not raw and config.database_user and not config.supabase_url:
+        raw = URL.create('postgresql+psycopg', username=config.database_user, password=config.database_password, host=config.database_host, port=config.database_port, database=config.database_name, query={'sslmode': config.database_sslmode})
+    if not raw:
+        raise RuntimeError('Set SUPABASE_DATABASE_URL to the PostgreSQL connection URI from Supabase Connect. API keys cannot authenticate a PostgreSQL connection.')
+    try:
+        url = make_url(raw) if isinstance(raw, str) else raw
+        backend = url.get_backend_name()
+    except Exception:
+        raise RuntimeError('Invalid database URI. Check SUPABASE_DATABASE_URL without logging its value.') from None
+    if backend == 'sqlite':
+        if config.app_env != 'test':
+            raise RuntimeError('SQLite is allowed only with APP_ENV=test. Configure Supabase PostgreSQL for the application.')
+    elif backend in ('postgres', 'postgresql'):
+        url = url.set(drivername='postgresql+psycopg')
+        if config.supabase_database_url or config.supabase_url or 'supabase' in (url.host or ''):
+            url = url.update_query_dict({'sslmode': 'require'})
+    else:
+        raise RuntimeError('Only PostgreSQL is supported for the application.')
+    return url
+
+
+engine = make_engine(database_url())
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 

@@ -12,6 +12,32 @@ class DocumentError(ValueError):
     pass
 
 
+def page_needs_ocr(page, text):
+    """Catch sparse, corrupt and partly rasterized pages, not just wholly scanned PDFs."""
+    if len(text.strip()) < 30:
+        return True
+    if text.count('\ufffd') >= 3 and text.count('\ufffd') / max(1, len(text)) > .02:
+        return True
+    import pymupdf
+    area = page.rect.get_area()
+    if not area:
+        return False
+    image_area = sum((page.rect & pymupdf.Rect(item['bbox'])).get_area() for item in page.get_image_info())
+    coverage = min(1, image_area / area)
+    if coverage >= .35 and len(text.strip()) < 1000:
+        return True
+    money_heading = re.search(r'contract\s+(?:value|maximum|amount)|total\s+fees|pricing\s+schedule', text, re.I)
+    money_token = re.search(r'(?:USD|EUR|GBP|INR|[$\u00a3\u20ac\u20b9])\s*\d', text, re.I)
+    return bool(coverage >= .12 and money_heading and not money_token)
+
+
+def render_ocr_page(page):
+    import pymupdf
+    # Up to 300 dpi improves small print; cap the longest image edge to bound payloads.
+    scale = min(300 / 72, 3200 / max(page.rect.width, page.rect.height))
+    return page.get_pixmap(matrix=pymupdf.Matrix(scale, scale)).tobytes('png')
+
+
 def validate_file(filename: str, content: bytes):
     ext = Path(filename).suffix.lower()
     if ext not in MIMES:
@@ -58,16 +84,15 @@ def extract_pages(filename: str, content: bytes):
                     raise DocumentError('Document exceeds the configured page limit.')
                 for page in doc:
                     text, method = page.get_text(sort=True), 'native'
-                    if len(text.strip()) < 30:
+                    if page_needs_ocr(page, text):
                         if not settings.ocr_enabled:
                             raise DocumentError('Scanned PDF requires OCR; OCR is disabled.')
                         try:
                             from app.ocr import transcribe_page
-                            pix = page.get_pixmap(matrix=fitz.Matrix(1.7, 1.7))
-                            text = transcribe_page(pix.tobytes('png'))
+                            text = transcribe_page(render_ocr_page(page))
                             method = 'gpt-ocr'
                         except Exception:
-                            raise DocumentError('GPT-5-mini OCR unavailable or failed. Verify API credentials and OCR model access, then retry. No text has been invented.')
+                            raise DocumentError('OpenAI OCR unavailable or failed. Verify API credentials and OCR model access, then retry. No text has been invented.')
                     pages.append({'number': len(pages) + 1, 'text': text, 'method': method})
         elif ext == '.docx':
             from docx import Document
@@ -179,7 +204,6 @@ def extract_metadata(pages):
         'renewal_date': r'Renewal date:\s*(\d{4}-\d{2}-\d{2})',
         'counterparty': r'(?:Supplier|Second party):\s*([^\n]+)',
         'first_party': r'(?:Customer|First party):\s*([^\n]+)',
-        'value': r'(?:Contract value|Total fees):\s*((?:USD|EUR|GBP|INR)\s*[\d,]+(?:\.\d+)?)',
         'governing_law': r'(?:governed by (?:the laws of )?|Governing law:\s*)([^.\n]+)',
         'jurisdiction': r'(?:courts of|Jurisdiction:)\s*([^.;\n]+)',
         'payment_terms': r'((?:Invoices? (?:are )?payable|Payment (?:is )?due)[^.\n]+)',
@@ -202,6 +226,9 @@ def extract_metadata(pages):
             data[key] = {'value': None, 'status': 'NOT_FOUND', 'page': None, 'evidence': None, 'reason': 'No supported explicit field pattern was found; verify the source document.'}
     for key in ('contract_identifier','execution_date','contract_category','legal_entities','registered_business_names','amendment_references','related_agreement_references'):
         data.setdefault(key,{'value':None,'status':'NOT_FOUND','page':None,'evidence':None,'reason':'No verified explicit value was identified by the configured extractor.'})
+    from app.money import extract_contract_money
+    from app.semantic_metadata import refine_money
+    data['value'] = refine_money(pages, extract_contract_money(pages))
     kinds = ['Master Service Agreement', 'Non-Disclosure Agreement', 'SaaS Agreement', 'Vendor Agreement', 'Employment Agreement', 'Consulting Agreement', 'Software License Agreement', 'Data Processing Agreement', 'Service Level Agreement', 'Purchase Agreement', 'Amendment']
     data['kind'] = next((k for k in kinds if k.lower() in text[:1500].lower()), 'Unclassified')
     return data

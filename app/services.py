@@ -7,9 +7,10 @@ import difflib
 import re
 from sqlalchemy import select, func
 from app.database import SessionLocal, Contract, Document, Page, Clause, Finding, Obligation, AnalysisRun, AgentExecution, Audit, Policy, now
-from app.config import ROOT, settings
+from app.config import settings
 from app.processing import extract_pages, segment_clauses, extract_metadata, validate_file, DocumentError
 from app.intelligence import analysis_graph, SEVERITIES
+from app.storage import save_document, read_document
 
 executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='contractlens-job')
 active_jobs = set()
@@ -18,21 +19,6 @@ job_lock = Lock()
 
 def audit(db, org_id, user_id, action, target, detail=None):
     db.add(Audit(org_id=org_id, user_id=user_id, action=action, target=str(target), detail=detail or {}))
-
-
-def storage_dir():
-    path = Path(settings.upload_dir)
-    if not path.is_absolute():
-        path = ROOT / path
-    path.mkdir(parents=True, exist_ok=True)
-    return path.resolve()
-
-
-def stored_path(key):
-    path = (storage_dir() / key).resolve()
-    if path.parent != storage_dir() or not re.fullmatch(r'[a-f0-9-]+\.(pdf|docx|txt|xlsx)', key):
-        raise ValueError('Invalid storage reference')
-    return path
 
 
 def latest_document(db, contract_id):
@@ -61,7 +47,7 @@ def upload(db, user, filename, content, contract_id=None, department='Legal'):
         db.flush()
     current = latest_document(db, contract.id)
     key = uid() + ext
-    stored_path(key).write_bytes(content)
+    save_document(key, content, mime)
     doc = Document(contract_id=contract.id, filename=Path(filename.replace('\\', '/')).name[:255], mime=mime, size=len(content), checksum=checksum, storage_key=key, version=current.version+1 if current else 1, status='QUEUED', uploaded_by=user.id)
     db.add(doc)
     db.flush()
@@ -91,7 +77,7 @@ def process_document(document_id, use_ai=False):
                 clauses = [clause_data(c) for c in existing]
                 pages = [{'number': p.number, 'text': p.text, 'method': p.method} for p in db.scalars(select(Page).where(Page.document_id == doc.id).order_by(Page.number))]
             else:
-                pages = extract_pages(doc.filename, stored_path(doc.storage_key).read_bytes())
+                pages = extract_pages(doc.filename, read_document(doc.storage_key))
                 for page in pages:
                     db.add(Page(document_id=doc.id, **page))
                 clauses = []
@@ -112,10 +98,10 @@ def process_document(document_id, use_ai=False):
                 contract.kind = override or metadata['kind']
                 for key in ('counterparty', 'effective_date', 'expiry_date'):
                     setattr(contract, key, metadata[key]['value'])
-                amount = metadata['value']['value']
-                if amount:
-                    contract.currency = amount[:3]
-                    contract.value = float(re.sub(r'[^\d.]', '', amount))
+                money = metadata['value']
+                # Clear stale values on changed versions or conflicting/absent evidence.
+                contract.currency = money.get('currency')
+                contract.value = float(money['amount']) if money.get('amount') is not None else None
             policy = db.scalar(select(Policy).where(Policy.org_id == contract.org_id).order_by(Policy.version.desc()).limit(1))
             doc.status = 'ANALYZING'
             db.commit()

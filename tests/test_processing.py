@@ -50,7 +50,7 @@ def test_corrupted_and_encrypted_pdf():
         extract_pages('locked.pdf',content)
 
 
-def test_scanned_pdf_calls_gpt_mini_only_when_needed(monkeypatch):
+def test_scanned_pdf_calls_ocr_only_when_needed(monkeypatch):
     import pymupdf as fitz
     calls=[]
     monkeypatch.setattr('app.ocr.transcribe_page',lambda png:calls.append(png) or '1. Payment Terms\nCustomer shall pay within 30 days.')
@@ -58,7 +58,6 @@ def test_scanned_pdf_calls_gpt_mini_only_when_needed(monkeypatch):
     pages=extract_pages('scan.pdf',doc.tobytes())
     assert len(calls)==1 and calls[0].startswith(b'\x89PNG')
     assert pages[0]['method']=='gpt-ocr'
-    assert settings.ocr_model=='gpt-5-mini'
     native=render_sample(TEXT,'pdf');extract_pages('native.pdf',native)
     assert len(calls)==1
 
@@ -71,7 +70,7 @@ def test_ocr_failure_is_explicit(monkeypatch):
     with pytest.raises(DocumentError) as exc:
         extract_pages('scan.pdf',doc.tobytes())
     assert 'provider-key' not in str(exc.value)
-    assert 'GPT-5-mini' in str(exc.value)
+    assert 'OCR' in str(exc.value)
 
 
 def test_cross_page_evidence_offsets_preserve_source():

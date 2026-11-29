@@ -2,6 +2,5 @@ import os
 import uvicorn
 
 if __name__ == '__main__':
-    from scripts.setup_postgres import start_local
-    start_local()
+    from app.config import settings  # Load .env before reading host/port.
     uvicorn.run('app.main:app', host=os.getenv('APP_HOST', '127.0.0.1'), port=int(os.getenv('APP_PORT', '8000')), reload=False)

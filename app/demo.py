@@ -6,7 +6,7 @@ import secrets
 from sqlalchemy import select
 from app.database import SessionLocal, Organization, User, Contract, Document, Policy, Comparison
 from app.security import hasher
-from app.services import upload, process_document, stored_path, audit, compare_documents
+from app.services import upload, process_document, audit, compare_documents
 
 SCENARIOS = [
     'High-risk MSA', 'Missing data processing agreement', 'Unlimited liability conflict', 'Automatic renewal notice window',

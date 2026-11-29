@@ -204,3 +204,27 @@ def test_pdf_original_page_preview(client,workspace,monkeypatch):
     image=client.get('/api/v1/documents/'+item['document_id']+'/preview/1')
     assert image.status_code==200 and image.content.startswith(b'\x89PNG')
     assert client.get('/api/v1/documents/'+item['document_id']+'/preview/999').status_code==404
+
+
+def test_database_auth_signup_login_and_rejections(client, workspace):
+    register(client, 'Login.User@example.test')
+    with workspace() as db:
+        user = db.scalar(select(User).where(User.email == 'login.user@example.test'))
+        assert user.password_hash.startswith('$argon2')
+        assert user.password_hash != 'Test-only-password-2026!'
+    profile = client.get('/api/v1/auth/me').json()
+    assert 'password_hash' not in profile and 'password' not in profile
+    duplicate = client.post('/api/v1/auth/register', headers=token(client), json={
+        'email': 'LOGIN.USER@example.test', 'password': 'Test-only-password-2026!',
+        'name': 'Duplicate', 'organization': 'Duplicate Organization',
+    })
+    assert duplicate.status_code == 409
+    client.post('/api/v1/auth/logout', headers=token(client))
+    for email, password in [('login.user@example.test', 'incorrect'), ('unknown@example.test', 'incorrect')]:
+        response = client.post('/api/v1/auth/login', headers=token(client), json={'email': email, 'password': password})
+        assert response.status_code == 401
+        assert response.json()['detail'] == 'Email or password is incorrect.'
+    assert client.post('/api/v1/auth/login', headers=token(client), json={
+        'email': ' LOGIN.USER@example.test ', 'password': 'Test-only-password-2026!',
+    }).status_code == 200
+    assert client.get('/api/v1/auth/me').json()['email'] == 'login.user@example.test'

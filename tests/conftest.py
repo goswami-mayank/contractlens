@@ -1,6 +1,16 @@
 import pytest
 import os
 from uuid import uuid4
+
+# Tests never select the live database or Vault implicitly.
+os.environ['APP_ENV'] = 'test'
+if os.environ.get('CL_TEST_DATABASE') != 'postgres':
+    os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+    os.environ['SUPABASE_DATABASE_URL'] = ''
+    os.environ['SUPABASE_DB_URL'] = ''
+os.environ['STORAGE_BACKEND'] = 'local'
+os.environ['OPENAI_KEY_SOURCE'] = 'env'
+
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 from app.database import Base, make_engine
@@ -27,6 +37,7 @@ def workspace(tmp_path, monkeypatch):
     factory = sessionmaker(engine, expire_on_commit=False)
     monkeypatch.setattr(services, 'SessionLocal', factory)
     monkeypatch.setattr(settings, 'upload_dir', str(tmp_path / 'uploads'))
+    monkeypatch.setattr(settings, 'semantic_metadata_enabled', False)
     attempts.clear()
     def db_override():
         with factory() as db:

@@ -1,79 +1,94 @@
-# ContractLens AI
+# Supabase setup and FastAPI Cloud preparation
 
-A locally running contract review workspace built with FastAPI, SQLAlchemy, Jinja2 and vanilla JavaScript. Native PostgreSQL is supported and configured in this checkout. No Docker, Redis or frontend build step is required.
+The app runs locally against Supabase PostgreSQL, a private Supabase Storage bucket, and Supabase Vault. Existing session authentication stays in FastAPI. Supabase Auth and browser database credentials are not used.
 
-## Open the application
+## Configure
 
-Run from this directory:
-
-```powershell
-.venv\Scripts\python run.py
-```
-
-Open **http://127.0.0.1:8000** and choose **Explore demo workspace**. The first startup generates 100 clearly marked fictional contracts, 20 revised versions and 20 stored comparison cases. To handle confidential documents, create a separate private workspace using **Create a workspace** on the login screen. The development demo is a shared synthetic workspace.
-
-Your existing `.env` is preserved. Application code loads credentials internally at runtime; settings responses never include API keys or model values. OCR uses **`gpt-5-mini`**, independently of the analysis model configured by `OPENAI_MODEL`.
-
-## Install on another machine
-
-Python **3.12+ is the deployment target**. This workstation has Python 3.11.9; the implementation intentionally remains compatible with it and has been tested on that version.
+Install dependencies with Python 3.11+ (3.12+ recommended):
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.lock.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Create environment configuration using `.env.example` as a reference. Do not overwrite an existing `.env` containing credentials. Set `APP_SECRET_KEY`, your database configuration, `OPENAI_API_KEY` and `OPENAI_MODEL`. OCR model defaults to `gpt-5-mini` and can be configured using `OCR_MODEL`.
+Set these values in the ignored `.env` file:
 
-For an installed native PostgreSQL server, set `DATABASE_URL` to a SQLAlchemy `postgresql+psycopg://` connection URL, or use the separate `DATABASE_*` settings. For an isolated development cluster:
+```dotenv
+SUPABASE_DATABASE_URL=postgresql+psycopg://postgres.PROJECT_REF:ENCODED_PASSWORD@POOLER_HOST:5432/postgres?sslmode=require
+SUPABASE_URL=https://PROJECT_REF.supabase.co
+SUPABASE_SECRET_KEY=YOUR_SERVER_SECRET_KEY
+SUPABASE_STORAGE_BUCKET=contractlens-documents
+STORAGE_BACKEND=supabase
+OPENAI_KEY_SOURCE=vault
+OPENAI_VAULT_SECRET_NAME=OPENAI_API_KEY
+OPENAI_MODEL_NAME=YOUR_MODEL
+SEED_DEMO=false
+```
+
+Copy the exact PostgreSQL URI from Supabase **Connect**. The session pooler (port 5432) works over IPv4. The transaction pooler (port 6543) is also supported; prepared statements are disabled. Percent-encode password characters in the URI. Do not add Prisma-specific `pgbouncer=true` to a psycopg URI. The server enforces TLS for Supabase connections. API keys cannot replace the PostgreSQL password. [Supabase connection documentation](https://supabase.com/docs/guides/database/connecting-to-postgres).
+
+`OPENAI_MODEL_NAME` stays in the environment because it is not a secret. Analysis, metadata extraction, Q&A and OCR use that shared model. Leave `OCR_MODEL` blank to inherit it, or set an explicit vision-capable OCR override. The older `OPENAI_MODEL` alias remains supported.
+
+In Supabase Vault, store the OpenAI API key with the exact name `OPENAI_API_KEY`. The extension is **`supabase_vault`**, installed in PostgreSQL by migration 0002; there is no Python package of that name to install. The backend reads only the named secret from `vault.decrypted_secrets` at startup and keeps its value in memory. A missing secret or permission error stops startup. `OPENAI_KEY_SOURCE=env` explicitly enables using `.env`/environment `OPENAI_API_KEY` instead. [Vault documentation](https://supabase.com/docs/guides/database/vault).
+
+Use the PostgreSQL owner URI for setup. Migration 0002 enables RLS without browser policies on all app tables and the migration version table. The backend owner bypasses RLS; existing FastAPI organization/role checks enforce tenant access. A separate runtime database role must have intentionally configured backend privileges and RLS bypass, including access to the named Vault secret. Never give these credentials to frontend code. Publishable keys and JWKS URLs are not required by this authentication flow.
 
 ```powershell
-.venv\Scripts\python -m scripts.setup_postgres
-.venv\Scripts\python -m alembic upgrade head
+.venv\Scripts\python -m scripts.setup_supabase
 .venv\Scripts\python run.py
 ```
 
-The setup helper discovers `initdb` on PATH or the installation at `C:\PostgreSQL\18\bin`, creates **only** `data/postgres`, binds loopback port **55432**, uses SCRAM authentication and generates a private runtime password. It does not modify the machine’s existing PostgreSQL cluster. `run.py` starts this project-owned cluster when necessary. Database selection precedence: explicit URL, separate configured database credentials, project-local cluster, then SQLite for development only. Production refuses the SQLite fallback.
+Setup applies Alembic migrations, installs Vault, creates or verifies a **private** document bucket, and verifies access to the OpenAI secret without displaying it. It does not overwrite an existing secret or silently make a public bucket private. Original files are uploaded to that bucket; authorized backend downloads/previews read Supabase objects. A server restart needs no local file cache.
 
-## What works
+Open **http://127.0.0.1:8000**. Create a workspace or sign in with an existing migrated account. Signup stores a normalized email and Argon2 password hash in `users`, plus the existing profile, organization and role fields. Login checks that hash and establishes the existing signed session. Passwords are never stored as plaintext or returned from APIs. Demo seeding is off by default; `SEED_DEMO=true` explicitly creates the shared fictional portfolio in development.
 
-- Session authentication, Argon2 passwords, CSRF tokens, login throttling, session invalidation, organization-scoped data access and role checks.
-- PDF, DOCX, TXT and XLSX upload; content validation, size/expansion limits, private storage, checksums, duplicate identification, versions and background jobs.
-- Native PDF extraction, logical DOCX/TXT sections, spreadsheet schedules, and GPT-5-mini transcription for scanned PDF pages. Real PDF source images can be inspected next to extracted clauses. OCR evidence is explicitly marked for verification.
-- Exact clause text, source pages and offsets; explicit-pattern metadata with `NOT_FOUND` results instead of guessed values.
-- Deterministic risks, type/context-sensitive completeness policies, paired cross-clause findings, obligation extraction and renewal notices derived only from known triggers.
-- A LangGraph analysis pipeline with persisted execution snapshots, optional structured OpenAI semantic review and exact quote validation. Re-analysis preserves original findings and human decisions.
-- Structural clause comparison, additions/deletions/modifications, word-level changes and changed-number detection for versions or separate agreements.
-- Tenant-filtered evidence Q&A, optional evidence-validated AI synthesis, conversation APIs, PostgreSQL full-text matching and optional embedding fusion.
-- Reviewer decisions, severity overrides, comments, escalation, reopen and contract approval gates. Original classifications remain separate from reviewer classifications.
-- Database-backed portfolio metrics and analytics, risk register, clause explorer, obligations, audit history, 25 downloadable demo scenario documents, PDF/DOCX/CSV/XLSX reports, policy versioning and member creation.
-- Alembic migration, PostgreSQL full-text index and a database trigger preventing audit event updates/deletes.
+## Preserve an existing local installation
 
-## Using AI
+The migration helper preserves identifiers, organizations, users/password hashes, contract analysis, audit history and original files. It reads the source without modifying it. Stop application writes during migration. The default command checks files, checksums and identifier collisions without copying anything:
 
-Native text extraction and deterministic analysis work without an API call. Scanned PDFs require an available OpenAI key and access to `gpt-5-mini`. Only pages with insufficient native text are sent for OCR. Failed or truncated transcription is reported as a processing failure.
+```powershell
+.venv\Scripts\python -m scripts.migrate_local_data
+.venv\Scripts\python -m scripts.migrate_local_data --apply
+```
 
-Select **Add OpenAI semantic review** at upload, or **Include AI review** before re-analysis, to submit clause batches using the configured analysis model. The assistant’s **Add AI interpretation** option uses the same analysis model. AI synthesis failures retain source-search results; semantic analysis failures retain deterministic findings and record the failure in analysis history. A successful native-text pipeline is not represented as a successful LLM call.
-
-`VECTOR_SEARCH_ENABLED=true` with `OPENAI_EMBEDDING_MODEL` enables embedding indexing during analysis and rank fusion during retrieval. The portable implementation stores vectors as relational JSON and computes cosine similarity for up to 5,000 authorized indexed clauses. It does not claim pgvector acceleration. Lexical retrieval works independently.
+The default source is the old project-owned PostgreSQL cluster. Use `--source sqlite` only when the SQLite installation is the intended source; do not merge both installations blindly. The helper validates every original checksum, uploads immutable objects, and commits relational rows in one transaction. Matching rows/objects can be retried; conflicting identifiers stop the copy. If an interrupted copy uploaded objects before the database transaction committed, retry the same copy to reuse them. The app never starts or chooses either local source during ordinary startup.
 
 ## Verification
 
+Install the browser once, then run the isolated tests:
+
 ```powershell
+.venv\Scripts\python -m playwright install chromium
 .venv\Scripts\python -m pytest
-$env:CL_TEST_DATABASE='postgres'
-.venv\Scripts\python -m pytest
-Remove-Item Env:CL_TEST_DATABASE
 ```
 
-Tests create disposable databases or uniquely named PostgreSQL test schemas and do not use the user’s documents. Coverage includes invalid/encrypted/corrupted/scanned files, source offsets across pages, conditional timing, review history, comparison, checksum duplicates, exports, tenant isolation, CSRF, logout replay, role restrictions, HTML/SQL injection, formula injection and audit immutability.
+The default suite uses temporary SQLite databases/files and mocks external services. It includes Chromium signup, login rejection/success, logout, upload, analysis, download, clause review, main pages and mobile navigation. No paid model calls are made.
 
-All 37 tests pass on SQLite and isolated PostgreSQL schemas. Live GPT-5-mini OCR and evidence-backed AI synthesis were verified with synthetic material. Live HTTP checks covered 14 workspace pages, contract detail, report formats and scenario downloads. Playwright Chromium now verifies demo login, five screenshot views, version comparison, mobile navigation and absence of JavaScript errors. See the root README for screenshots and reproduction commands.
+To verify Supabase PostgreSQL plus a live private-storage/Vault workflow:
 
-## Deployment and limits
+```powershell
+$env:CL_TEST_DATABASE='postgres'
+$env:CL_TEST_CLOUD='1'
+.venv\Scripts\python -m pytest
+Remove-Item Env:CL_TEST_DATABASE
+Remove-Item Env:CL_TEST_CLOUD
+```
 
-See [architecture](architecture.md), [security](security.md), [user guide](user_guide.md) and [implementation coverage](coverage.md).
+Database fixtures create unique disposable schemas and drop them afterward. The live integration test uses synthetic TXT/PDF objects and deletes them afterward; it also checks public-table RLS, the audit trigger, Vault retrieval, private object access, PDF previews and reports. Production tenant records are not changed. The optional screenshot script still requires demo seeding.
 
-This is an integrated local application, **not a claim of production certification or completion of every enterprise requirement in the master brief**. The initial deterministic extractor is English/pattern based, classification can be overridden, and DOCX has logical sections rather than rendered page numbers. Complex legal structures require reviewer verification. AI interpretations are not legal advice. No statutory compliance claims are made; policies are explicitly internal organizational policies.
+## Later: deploy to FastAPI Cloud
 
-For deployment, use managed PostgreSQL backups, HTTPS, a strong session key, explicit retention/storage controls and `APP_ENV=production`, `SEED_DEMO=false`. Apply migrations before startup. Operate **one application worker** with the current in-process job runner; a durable multi-worker job-claiming service, malware scanner, SSO/MFA, granular per-contract access, notifications, verified legal-policy content and further load/browser testing remain enterprise follow-ups.
+The checked-in `pyproject.toml` declares `app.main:app` as the FastAPI entrypoint. Do not upload `.env`, `data`, `.venv` or test outputs; `.gitignore` excludes them. Supabase holds durable database rows and documents independently of the application filesystem.
+
+Before deployment, apply migrations once using the setup command. Configure these server-side FastAPI Cloud environment variables: `APP_ENV=production`, a strong persistent `APP_SECRET_KEY`, `SEED_DEMO=false`, the three Supabase credentials above, the bucket, and your model settings. Keep `OPENAI_KEY_SOURCE=vault`; the cloud host does not need a second OpenAI key. Production sessions require HTTPS. [Environment variables](https://fastapicloud.com/docs/builds-and-deployments/environment-variables/).
+
+Install the deployment CLI when ready:
+
+```powershell
+.venv\Scripts\python -m pip install "fastapi[standard]"
+.venv\Scripts\fastapi login
+.venv\Scripts\fastapi deploy
+```
+
+The current job executor and login throttle require **one application process/instance**. Configure hosting accordingly; before enabling multiple instances/autoscaling, replace the executor with a durable distributed job queue and move throttling to a shared store. This change prepares persistence and configuration; it does not deploy an application or provision those distributed services. [FastAPI entrypoint configuration](https://fastapicloud.com/docs/builds-and-deployments/configuring-fastapi/), [migrations and deployments](https://fastapicloud.com/docs/builds-and-deployments/database-migrations/).
