@@ -1,0 +1,337 @@
+{
+  "created_at": "2026-11-29T16:32:16+05:30",
+  "timezone": "Asia/Calcutta",
+  "root": "contractlens",
+  "git_head": "e2d58ac3a6e56ce926810981f04e1ea106c18316",
+  "base_commit": "d0436caab9f1cb470676829f68a71efbeeb49360",
+  "git_status_short": "M .fastapicloudignore\n?? codex-evidence-pack/",
+  "result": "PASS",
+  "commands": [
+    {
+      "name": "git-diff-check",
+      "command": "git diff --check",
+      "started_at": "2026-11-29T16:30:02+05:30",
+      "duration_seconds": 0.03,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/git-diff-check.txt"
+    },
+    {
+      "name": "pytest-isolated",
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest -ra --junitxml=codex-evidence-pack/logs/pytest-isolated.xml",
+      "started_at": "2026-11-29T16:30:02+05:30",
+      "duration_seconds": 30.0,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/pytest-isolated.txt"
+    },
+    {
+      "name": "browser-capture",
+      "command": ".\\.venv\\Scripts\\python.exe .\\codex-evidence-pack\\capture_browser.py",
+      "started_at": "2026-11-29T16:30:32+05:30",
+      "duration_seconds": 20.59,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/browser-capture.txt"
+    },
+    {
+      "name": "package-build",
+      "command": ".\\.venv\\Scripts\\python.exe -m pip wheel --no-deps --wheel-dir codex-evidence-pack/artifacts .",
+      "started_at": "2026-11-29T16:30:53+05:30",
+      "duration_seconds": 7.81,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/package-build.txt"
+    },
+    {
+      "name": "pytest-supabase-live",
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest tests/test_supabase_live.py -ra --junitxml=codex-evidence-pack/logs/pytest-supabase-live.xml",
+      "started_at": "2026-11-29T16:31:01+05:30",
+      "duration_seconds": 70.24,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/pytest-supabase-live.txt"
+    },
+    {
+      "name": "source-review",
+      "command": ".\\.venv\\Scripts\\python.exe .\\codex-evidence-pack\\review_changes.py",
+      "started_at": "2026-11-29T16:33:35+05:30",
+      "duration_seconds": 0.12,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/source-review.txt"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/contractlens-1.0.0-py3-none-any.whl",
+      "bytes": 170302,
+      "sha256": "058046fe2863d46071af95ae9410e53df84fd55482e0bc47f715fb11d9d4f0a8"
+    },
+    {
+      "path": "browser-results.json",
+      "bytes": 5347,
+      "sha256": "5b70a1880239132d7d19e188dd576cb35a6dab630102c5cb5a9b99efaa239288"
+    },
+    {
+      "path": "capture.py",
+      "bytes": 23045,
+      "sha256": "c14bdc28d5bb5ed8b1e90157f17cdedf4450e1b651fbbc344ad374e782d4b3c3"
+    },
+    {
+      "path": "capture_browser.py",
+      "bytes": 11538,
+      "sha256": "4b0b798f73116a165f36789acd57aa69f5eebaeb2e21bd481c49b8bce0c381b8"
+    },
+    {
+      "path": "change-review.json",
+      "bytes": 6014,
+      "sha256": "e5c9577d7666bf67a0abe03b4045fddb163aa99379646d9739fa26d520073bbb"
+    },
+    {
+      "path": "cloud-metadata.json",
+      "bytes": 1761,
+      "sha256": "823aea6e1d3d6a560d0c81ada790959cd7610c3d164be6b14aad1cac59a29348"
+    },
+    {
+      "path": "commits.json",
+      "bytes": 4886,
+      "sha256": "a69f5dab5a3065febe18f0b8484545464de1c6a6a513fbf0fda39a0bdd21601c"
+    },
+    {
+      "path": "environment.json",
+      "bytes": 390,
+      "sha256": "d04c59c6618a067eac5d1c717ef2b06bb43be83a224d54fd535856dd730fe5cb"
+    },
+    {
+      "path": "historical-artifacts.json",
+      "bytes": 1756,
+      "sha256": "b261996c079ab712cd35ca5357b595f64152bdea49bf8c276b943b5f19ed3285"
+    },
+    {
+      "path": "historical-session-results.json",
+      "bytes": 867,
+      "sha256": "8e7574fd80a223a041f42fd404d790b003d7a78fcc46d7d000c60ec8c6db628c"
+    },
+    {
+      "path": "hosted-checks.json",
+      "bytes": 1117,
+      "sha256": "e9d66ef8e5bcadcf7e4700718b3dda780b87d9bb5b9a2355ef305566517ee50d"
+    },
+    {
+      "path": "logs/browser-capture.txt",
+      "bytes": 235,
+      "sha256": "2573cd763f1c65db80f06ed4f369c16918e4e94cf024c2d51a29b531fd32e03a"
+    },
+    {
+      "path": "logs/evidence-validation.txt",
+      "bytes": 383,
+      "sha256": "14d6951c53a9fc65ea7466f64ebb3aaa464b4e9304a7787243c4d5b1b2ee9e32"
+    },
+    {
+      "path": "logs/git-changed-files.txt",
+      "bytes": 951,
+      "sha256": "819182dfa866fbf7b15cee0ea25194833247b2fef73fd4932e2d47edfb419ec2"
+    },
+    {
+      "path": "logs/git-diff-check.txt",
+      "bytes": 208,
+      "sha256": "7880d8e3c728a0a6e8a8b31116fc38212146345474363780618f01ff336ae3f4"
+    },
+    {
+      "path": "logs/git-diff-summary.txt",
+      "bytes": 2730,
+      "sha256": "13feae2f7324774f11859e4f6be188e13b2ccd6e80f4d0fe8922bd21ff7b0bb6"
+    },
+    {
+      "path": "logs/git-history.txt",
+      "bytes": 378,
+      "sha256": "3a844d01d4b03c1481393e7d45e9928e99d403b917a4951175afb5f05425c041"
+    },
+    {
+      "path": "logs/historical-cloud-launcher-failure.txt",
+      "bytes": 3717,
+      "sha256": "6cbb486c1cb596a85043d5885b1f58b3bb9bac0719b53526712232887933a6f7"
+    },
+    {
+      "path": "logs/package-build.txt",
+      "bytes": 1323,
+      "sha256": "9d25155d4a36de3ad6de326ce1a7e80dc43363030eb73fc877b9196a10ec73a0"
+    },
+    {
+      "path": "logs/pytest-isolated.txt",
+      "bytes": 541,
+      "sha256": "defa197f6783f8329bfef7648f26868ba51e125ea4d9a5e768bf5ef751a15eb1"
+    },
+    {
+      "path": "logs/pytest-isolated.xml",
+      "bytes": 11987,
+      "sha256": "a5c2c93c66f0e7eac9ecb40fe3866aaa2da9461573a5b764ee406ae4ce5dd09b"
+    },
+    {
+      "path": "logs/pytest-supabase-live.txt",
+      "bytes": 319,
+      "sha256": "69ca144665af904b800a74d45b5babb8dfaddf74c312be3342a3e86081262148"
+    },
+    {
+      "path": "logs/pytest-supabase-live.xml",
+      "bytes": 347,
+      "sha256": "9a87e6bf8f894f27b691238aef82c43ddbcdbcecec35796fb55fe4a245a26adf"
+    },
+    {
+      "path": "logs/source-review.txt",
+      "bytes": 202,
+      "sha256": "21a6e662847804ce33fa013a376f5680b2a9b3f15e07c7245807bc48e109eb77"
+    },
+    {
+      "path": "package-checks.json",
+      "bytes": 219,
+      "sha256": "07a3f68b394b1988ca8b78d2a0347e319686ce637514f133a5c37715ad21bfaf"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1780,
+      "sha256": "8f3a7b1d501dc1c6e429c58af460256ee4fa83fb3c60db5b2c5fdaa92a40e348"
+    },
+    {
+      "path": "renders/evidence-summary.html",
+      "bytes": 4067,
+      "sha256": "590b3e30140dc24a0bc638603a7ff2a0e7a600a64889490c07d7dab5232dfd9c"
+    },
+    {
+      "path": "renders/evidence-summary.png",
+      "bytes": 252074,
+      "sha256": "824ff5d3154219649d9644dec2816b5e38f6b548db5a746f1aa3bc11054fd124"
+    },
+    {
+      "path": "results.json",
+      "bytes": 2432,
+      "sha256": "29c40bfa0cf7a98e7103bfd627605f1c1a3877bde2e44cdd0a7bc9dfd2ef8af8"
+    },
+    {
+      "path": "review_changes.py",
+      "bytes": 6100,
+      "sha256": "b247dc1d9a8250f720b422fa3c83f10211ce76f2d464bf2be746dd69c6c1f502"
+    },
+    {
+      "path": "screenshots/historical-baseline/comparison.png",
+      "bytes": 131543,
+      "sha256": "9be868c02a47ff29a46c35c452b5b4200d3dea3b5c595ad75221bc88d307d8c8"
+    },
+    {
+      "path": "screenshots/historical-baseline/contract-library.png",
+      "bytes": 168270,
+      "sha256": "32740e505d8a755e39b583e3fb77295c7866fe7c86e9a42742cb7db8bc79cce6"
+    },
+    {
+      "path": "screenshots/historical-baseline/contract-review.png",
+      "bytes": 153611,
+      "sha256": "1a35efe3cea5aaaba17a538b870548001649f728d20ada091b25c9c662f41d15"
+    },
+    {
+      "path": "screenshots/historical-baseline/dashboard.png",
+      "bytes": 186257,
+      "sha256": "90c6e4dd7ffbe8a11fa5bd09bcbec2d2ef1ce7c403bdb47604e7dd950dd3cb47"
+    },
+    {
+      "path": "screenshots/historical-baseline/risk-register.png",
+      "bytes": 118869,
+      "sha256": "291149dfedaf79c7c61806d31f798d585c0c48f9962487eb9ff88fd50e2f6d69"
+    },
+    {
+      "path": "screenshots/hosted-login-desktop.png",
+      "bytes": 284973,
+      "sha256": "3f50246ee2ccfdd8c5d969e4c1e135a99f5fb9ccf8965a1d6ce3e6f34878c1b6"
+    },
+    {
+      "path": "screenshots/hosted-login-mobile.png",
+      "bytes": 85330,
+      "sha256": "8e9ab0048dfed687c3925647e3dd18c2e669b9a828872651f965e1cb843287d1"
+    },
+    {
+      "path": "screenshots/hosted-signup-desktop.png",
+      "bytes": 292892,
+      "sha256": "1c57abf9c4266ccdcd3790cf1447d08e0589843ef6d2bc8d7803d059c9e4cf88"
+    },
+    {
+      "path": "screenshots/local-contract-library.png",
+      "bytes": 92604,
+      "sha256": "accea6c7f8c26d135569a19d808415ac01e9a9e90ac61b34a37a1fe08a69ccb6"
+    },
+    {
+      "path": "screenshots/local-contract-review.png",
+      "bytes": 148418,
+      "sha256": "ded6bf06045467ca28370d2b14e59651ab1cb2859a613e3c3ad0a708950a0a2e"
+    },
+    {
+      "path": "screenshots/local-dashboard-desktop.png",
+      "bytes": 206471,
+      "sha256": "c56fa9c44a77aef6a86e3f8c8bc1b7bb4e70b4df01883a75f8dc5fe28dfdf457"
+    },
+    {
+      "path": "screenshots/local-dashboard-mobile.png",
+      "bytes": 88179,
+      "sha256": "27c982b381b44903bb82e9f4528272e57b62b365b6bbaee88dea0023a9465083"
+    },
+    {
+      "path": "screenshots/local-login-desktop.png",
+      "bytes": 284973,
+      "sha256": "3f50246ee2ccfdd8c5d969e4c1e135a99f5fb9ccf8965a1d6ce3e6f34878c1b6"
+    },
+    {
+      "path": "screenshots/local-navigation-mobile.png",
+      "bytes": 110456,
+      "sha256": "a68d5dff286dd61bb3e3891659481aaf145933a0e95266b2e97c656dd817c828"
+    },
+    {
+      "path": "screenshots/local-review-queue.png",
+      "bytes": 189659,
+      "sha256": "d3dd8c0410d14a9d5e46629ad3588e53f718c59383769d2fc20fdfda6110206b"
+    },
+    {
+      "path": "screenshots/local-risk-register.png",
+      "bytes": 214713,
+      "sha256": "84f78cd91effd4ab3b7520747453414051a24626e005c5b6b422efcd1ff6c2e1"
+    },
+    {
+      "path": "screenshots/local-settings.png",
+      "bytes": 147665,
+      "sha256": "16ba1c440282a4ecfc59d8b2ed3ad90e387d26329534bf570ab564ca55d08b46"
+    },
+    {
+      "path": "screenshots/local-version-comparison.png",
+      "bytes": 108032,
+      "sha256": "bfc4da2c216c550097daf53e4d06547acc1ddbddf4e6a36c5db8c9cf2e5c100e"
+    },
+    {
+      "path": "test-cases.json",
+      "bytes": 20902,
+      "sha256": "9c4e801bcb7bfa3f06d8afa497153db3a866d0ba0c2d9c7d5cdcc807c0b21722"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 599,
+      "sha256": "0f0668a52bf56eb5d39441c609b9c9fefb1b974cd21b889bf3e8c4ae859211a8"
+    }
+  ],
+  "not_tested": [
+    "Paid OpenAI model calls and real vision OCR responses",
+    "Authenticated real-user workflows on the hosted app",
+    "Repeat bulk data migration and every migrated original checksum",
+    "Load testing or distributed workers"
+  ],
+  "risk": "Current jobs and throttling require one worker and maximum one replica. Baseline screenshots and session reports are historical, not fresh proof.",
+  "safety": {
+    "credential_scan": "PASS",
+    "production_user_records_modified": 0,
+    "paid_model_calls": 0
+  },
+  "provenance_files": [
+    "commits.json",
+    "change-review.json",
+    "test-cases.json",
+    "historical-artifacts.json",
+    "historical-session-results.json",
+    "validation.json"
+  ]
+}

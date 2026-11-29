@@ -1,0 +1,4 @@
+# Preserve captured evidence bytes so manifest hashes survive every checkout.
+codex-evidence-pack/** -text whitespace=cr-at-eol
+# Captured stdout may contain intentional progress-bar padding.
+codex-evidence-pack/logs/** -whitespace

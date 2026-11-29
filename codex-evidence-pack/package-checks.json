@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "wheel": "artifacts/contractlens-1.0.0-py3-none-any.whl",
+  "entries": 42,
+  "required_runtime_files": 29,
+  "sha256": "058046fe2863d46071af95ae9410e53df84fd55482e0bc47f715fb11d9d4f0a8"
+}

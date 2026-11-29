@@ -1,0 +1,22 @@
+{
+  "provenance": "Earlier conversation reports, not original saved stdout and not rerun bulk migration evidence.",
+  "reports": [
+    {
+      "topic": "Bulk migration",
+      "reported": "11,404 rows in 17 tables; 3 accounts, 104 contracts, 124 originals; source comparison and SHA-256 checks passed."
+    },
+    {
+      "topic": "Full Supabase test run",
+      "reported": "97 tests passed in 892.92 seconds before later model tests were added."
+    },
+    {
+      "topic": "Later isolated suite",
+      "reported": "99 passed, 1 live opt-in test skipped."
+    },
+    {
+      "topic": "Deployment fixes",
+      "reported": "Explicit package discovery fixed the first build; fastapi[standard] fixed the cloud launcher dependency."
+    }
+  ],
+  "limitation": "Do not present these reports as raw logs or as a new data migration verification."
+}

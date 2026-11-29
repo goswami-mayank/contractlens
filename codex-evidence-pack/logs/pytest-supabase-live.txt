@@ -1,0 +1,6 @@
+Command: .\.venv\Scripts\python.exe -m pytest tests/test_supabase_live.py -ra --junitxml=codex-evidence-pack/logs/pytest-supabase-live.xml
+Started (Asia/Calcutta): 2026-11-29T16:31:01+05:30
+Exit code: 0
+
+.                                                                        [100%]
+1 passed in 66.23s (0:01:06)

@@ -1,0 +1,709 @@
+[
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_browser",
+    "name": "test_browser_signup_login_upload_review_and_mobile",
+    "status": "PASS",
+    "duration_seconds": 9.949
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_no_implicit_local_database",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_supabase_uri_uses_psycopg_tls_and_takes_precedence[postgres]",
+    "status": "PASS",
+    "duration_seconds": 0.117
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_supabase_uri_uses_psycopg_tls_and_takes_precedence[postgresql]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_supabase_uri_uses_psycopg_tls_and_takes_precedence[postgresql+psycopg]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_sqlite_only_for_explicit_tests",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_invalid_uri_error_does_not_include_input",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_settings_repr_hides_secrets",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_vault_key_loaded_into_memory_over_env",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_vault_errors_are_sanitized_and_do_not_fall_back",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_missing_vault_secret_blocks_startup",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_database_readiness_requires_migrations",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_model_name_is_preferred_and_ocr_inherits_it",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_cloud",
+    "name": "test_ocr_request_uses_the_shared_model",
+    "status": "PASS",
+    "duration_seconds": 0.629
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_context",
+    "name": "test_review_samples_whole_document_and_bounds_total_context",
+    "status": "PASS",
+    "duration_seconds": 1.459
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_context",
+    "name": "test_qa_uses_relevant_contiguous_evidence_instead_of_large_clauses",
+    "status": "PASS",
+    "duration_seconds": 0.016
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_migrate_local",
+    "name": "test_migration_preserves_login_records_ids_and_originals",
+    "status": "PASS",
+    "duration_seconds": 0.196
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_small_font_table_maximum_and_sample_template",
+    "status": "PASS",
+    "duration_seconds": 0.013
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Contract value: USD 123,456.78-USD-123456.78]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Contract price: EUR 123.456,78-EUR-123456.78]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Total fees: GBP 12 345,67-GBP-12345.67]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Contract value: INR 1,23,45,678.90-INR-12345678.90]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Contract value: INR1,25,000-INR-125000.00]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Total contract value: 123,456.78 USD-USD-123456.78]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Total consideration: \\xa3 12,345.67-GBP-12345.67]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Grand total: \\u20ac 12.345,67-EUR-12345.67]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Contract amount: \\u20b9 1,25,000-INR-125000.00]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Contract value: US$12,345.67-USD-12345.67]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Total fees: C$12,345.67-CAD-12345.67]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Total contract value: USD 1.25 million-USD-1250000.00]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Total contract value: INR 2.5 crore-INR-25000000.00]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Contract value:\\n\\nUSD\\n45,678.91-USD-45678.91]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_currency_and_number_formats[Contract value: USD 0.00-USD-0.00]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_ambiguous_dollar_is_not_assumed_usd",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_conflicting_explicit_totals_need_review",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_later_page_and_repeated_totals",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_rates_insurance_limits_and_component_sums_are_not_contract_value",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_different_table_column_cannot_supply_the_value",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_example_reference_on_cover_does_not_exclude_actual_total",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_invoice_grand_total_does_not_override_explicit_contract_value",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_separate_unlabelled_number_is_not_concatenated",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_mixed_native_and_raster_page_triggers_gpt_ocr",
+    "status": "PASS",
+    "duration_seconds": 0.16
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_ocr_render_resolves_small_text_with_bounded_image",
+    "status": "PASS",
+    "duration_seconds": 0.111
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_money",
+    "name": "test_small_font_pdf_end_to_end_and_reanalysis",
+    "status": "PASS",
+    "duration_seconds": 0.178
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_real_generated_document_extraction[pdf]",
+    "status": "PASS",
+    "duration_seconds": 0.06
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_real_generated_document_extraction[docx]",
+    "status": "PASS",
+    "duration_seconds": 0.121
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_xlsx_extraction",
+    "status": "PASS",
+    "duration_seconds": 0.252
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_rejects_invalid_files[evil.exe-abc]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_rejects_invalid_files[wrong.pdf-not a pdf]",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_rejects_invalid_files[fake.docx-not a zip]",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_rejects_invalid_files[binary.txt-\\x00abc]",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_rejects_invalid_files[empty.txt-]",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_oversized",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_corrupted_and_encrypted_pdf",
+    "status": "PASS",
+    "duration_seconds": 0.034
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_scanned_pdf_calls_ocr_only_when_needed",
+    "status": "PASS",
+    "duration_seconds": 0.108
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_ocr_failure_is_explicit",
+    "status": "PASS",
+    "duration_seconds": 0.101
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_cross_page_evidence_offsets_preserve_source",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_missing_metadata_never_invented",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_evidence_backed_risks_and_conflicts",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_relative_deadlines_remain_conditional",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_contextual_completeness_is_policy_not_law",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_processing",
+    "name": "test_injection_is_data_not_executable",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_semantic_metadata",
+    "name": "test_unfamiliar_label_semantic_selection_is_exact_and_bounded",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_semantic_metadata",
+    "name": "test_clear_native_total_never_requires_ai",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_semantic_metadata",
+    "name": "test_long_portfolio_context_is_not_sent_to_model",
+    "status": "PASS",
+    "duration_seconds": 8.45
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_semantic_metadata",
+    "name": "test_template_evidence_is_not_submitted",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_semantic_metadata",
+    "name": "test_unknown_candidate_and_low_confidence_cannot_invent_amount",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_semantic_metadata",
+    "name": "test_model_preference_cannot_resolve_real_conflicting_totals",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_semantic_metadata",
+    "name": "test_progressive_refinement_has_two_call_and_total_input_bounds",
+    "status": "PASS",
+    "duration_seconds": 0.011
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_semantic_metadata",
+    "name": "test_provider_errors_do_not_expose_secrets",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_storage",
+    "name": "test_private_object_roundtrip_uses_server_key",
+    "status": "PASS",
+    "duration_seconds": 0.002
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_storage",
+    "name": "test_public_bucket_refused",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_storage",
+    "name": "test_invalid_key_never_contacts_storage[../escape.txt]",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_storage",
+    "name": "test_invalid_key_never_contacts_storage[a/secret.txt]",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_storage",
+    "name": "test_invalid_key_never_contacts_storage[a\\\\secret.txt]",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_storage",
+    "name": "test_invalid_key_never_contacts_storage[abc.exe]",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_storage",
+    "name": "test_invalid_key_never_contacts_storage[%2e%2e.txt]",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_storage",
+    "name": "test_storage_failure_does_not_expose_response_body",
+    "status": "PASS",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_storage",
+    "name": "test_storage_error_response_is_safe",
+    "status": "PASS",
+    "duration_seconds": 0.114
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_supabase_live",
+    "name": "test_real_supabase_database_storage_vault_and_api",
+    "status": "SKIP",
+    "duration_seconds": 0.0
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_full_upload_analyze_review_report_flow",
+    "status": "PASS",
+    "duration_seconds": 0.254
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_duplicate_detection_is_checksum_based",
+    "status": "PASS",
+    "duration_seconds": 0.142
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_version_compare_and_idempotent_reanalysis",
+    "status": "PASS",
+    "duration_seconds": 0.194
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_tenant_isolation_across_every_document_surface",
+    "status": "PASS",
+    "duration_seconds": 0.243
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_csrf_and_session_invalidation",
+    "status": "PASS",
+    "duration_seconds": 0.109
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_read_only_role_cannot_mutate",
+    "status": "PASS",
+    "duration_seconds": 0.153
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_reviewer_role_required",
+    "status": "PASS",
+    "duration_seconds": 0.16
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_all_pages_render_with_empty_real_workspace",
+    "status": "PASS",
+    "duration_seconds": 0.324
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_question_evidence_and_absence",
+    "status": "PASS",
+    "duration_seconds": 0.161
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_upload_path_traversal_cannot_control_storage",
+    "status": "PASS",
+    "duration_seconds": 0.113
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_sql_and_html_injection_treated_as_text",
+    "status": "PASS",
+    "duration_seconds": 0.159
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_report_formula_injection_neutralized",
+    "status": "PASS",
+    "duration_seconds": 0.001
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_audit_immutable_via_orm",
+    "status": "PASS",
+    "duration_seconds": 0.094
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_archive_removes_contract_from_retrieval",
+    "status": "PASS",
+    "duration_seconds": 0.168
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_approval_gate_and_classification_override",
+    "status": "PASS",
+    "duration_seconds": 0.287
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_member_creation_and_role_access",
+    "status": "PASS",
+    "duration_seconds": 0.22
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_invalid_date_filter_is_validation_error",
+    "status": "PASS",
+    "duration_seconds": 0.097
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_renewal_deadline_only_from_known_trigger",
+    "status": "PASS",
+    "duration_seconds": 0.15
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_pdf_original_page_preview",
+    "status": "PASS",
+    "duration_seconds": 0.177
+  },
+  {
+    "suite": "pytest-isolated.xml",
+    "module": "tests.test_workflows",
+    "name": "test_database_auth_signup_login_and_rejections",
+    "status": "PASS",
+    "duration_seconds": 0.353
+  },
+  {
+    "suite": "pytest-supabase-live.xml",
+    "module": "tests.test_supabase_live",
+    "name": "test_real_supabase_database_storage_vault_and_api",
+    "status": "PASS",
+    "duration_seconds": 66.199
+  }
+]

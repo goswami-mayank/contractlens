@@ -1,0 +1,48 @@
+{
+  "captured_at": "2026-11-29T16:32:11+05:30",
+  "base_url": "https://contractlens.fastapicloud.dev",
+  "checks": [
+    {
+      "path": "/health",
+      "http_status": 200,
+      "expected": 200,
+      "status": "PASS",
+      "body": {
+        "status": "ok",
+        "database": "postgresql"
+      }
+    },
+    {
+      "path": "/login",
+      "http_status": 200,
+      "expected": 200,
+      "status": "PASS",
+      "security_headers_present": {
+        "content-security-policy": true,
+        "x-frame-options": true,
+        "x-content-type-options": true,
+        "cache-control": true
+      }
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "http_status": 401,
+      "expected": 401,
+      "status": "PASS"
+    },
+    {
+      "path": "/.env",
+      "http_status": 404,
+      "expected": 404,
+      "status": "PASS"
+    },
+    {
+      "path": "/static/js/app.js",
+      "http_status": 200,
+      "expected": 200,
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS",
+  "note": "Read-only requests. Session cookie and CSRF values are intentionally omitted."
+}

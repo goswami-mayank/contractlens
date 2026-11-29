@@ -1,0 +1,6 @@
+Final evidence validation: PASS
+99 isolated tests passed; 1 skipped opt-in case.
+1 focused live Supabase integration test passed.
+13 fresh screenshots, 5 historical screenshots, and 1 summary render validated.
+JSON, JUnit XML, source mapping links, helper syntax, and credential scan passed.
+Artifact SHA-256 hashes are recorded in manifest.json; the manifest excludes itself.

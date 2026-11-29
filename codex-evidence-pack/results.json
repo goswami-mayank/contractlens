@@ -1,0 +1,79 @@
+{
+  "captured_at": "2026-11-29T16:32:16+05:30",
+  "status": "PASS",
+  "commands": [
+    {
+      "name": "git-diff-check",
+      "command": "git diff --check",
+      "started_at": "2026-11-29T16:30:02+05:30",
+      "duration_seconds": 0.03,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/git-diff-check.txt"
+    },
+    {
+      "name": "pytest-isolated",
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest -ra --junitxml=codex-evidence-pack/logs/pytest-isolated.xml",
+      "started_at": "2026-11-29T16:30:02+05:30",
+      "duration_seconds": 30.0,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/pytest-isolated.txt"
+    },
+    {
+      "name": "browser-capture",
+      "command": ".\\.venv\\Scripts\\python.exe .\\codex-evidence-pack\\capture_browser.py",
+      "started_at": "2026-11-29T16:30:32+05:30",
+      "duration_seconds": 20.59,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/browser-capture.txt"
+    },
+    {
+      "name": "package-build",
+      "command": ".\\.venv\\Scripts\\python.exe -m pip wheel --no-deps --wheel-dir codex-evidence-pack/artifacts .",
+      "started_at": "2026-11-29T16:30:53+05:30",
+      "duration_seconds": 7.81,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/package-build.txt"
+    },
+    {
+      "name": "pytest-supabase-live",
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest tests/test_supabase_live.py -ra --junitxml=codex-evidence-pack/logs/pytest-supabase-live.xml",
+      "started_at": "2026-11-29T16:31:01+05:30",
+      "duration_seconds": 70.24,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/pytest-supabase-live.txt"
+    },
+    {
+      "name": "source-review",
+      "command": ".\\.venv\\Scripts\\python.exe .\\codex-evidence-pack\\review_changes.py",
+      "started_at": "2026-11-29T16:33:35+05:30",
+      "duration_seconds": 0.12,
+      "exit_code": 0,
+      "status": "PASS",
+      "log": "logs/source-review.txt"
+    }
+  ],
+  "tests": {
+    "tests": 100,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 99
+  },
+  "live_tests": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 1
+  },
+  "hosted_status": "PASS",
+  "cloud_metadata_status": "PASS",
+  "package_status": "PASS",
+  "paid_model_calls": 0,
+  "production_user_records_modified": 0
+}

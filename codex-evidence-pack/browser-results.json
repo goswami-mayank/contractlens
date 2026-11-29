@@ -1,0 +1,189 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Signup through frontend in disposable SQLite workspace",
+      "status": "PASS"
+    },
+    {
+      "name": "Frontend upload, synchronous analysis and byte-identical original download",
+      "status": "PASS"
+    },
+    {
+      "name": "Dashboard, library, risks, reviews, settings, clauses and two-version comparison",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile dashboard width and navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "Hosted login/signup rendering, mobile layout, secure session flags and protected routes",
+      "status": "PASS"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "screenshots/local-login-desktop.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/local-dashboard-desktop.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/local-contract-library.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/local-risk-register.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/local-review-queue.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/local-settings.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/local-contract-review.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/local-version-comparison.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/local-dashboard-mobile.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/local-navigation-mobile.png",
+      "environment": "isolated-synthetic",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": true
+    },
+    {
+      "path": "screenshots/hosted-login-desktop.png",
+      "environment": "hosted-public-read-only",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": false
+    },
+    {
+      "path": "screenshots/hosted-signup-desktop.png",
+      "environment": "hosted-public-read-only",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": false
+    },
+    {
+      "path": "screenshots/hosted-login-mobile.png",
+      "environment": "hosted-public-read-only",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "browser": "Chromium",
+      "browser_version": "159.0.8154.6",
+      "provenance": "fresh capture",
+      "synthetic_content": false
+    }
+  ],
+  "javascript_errors": [],
+  "http_5xx_errors": [],
+  "production_accounts_created": 0,
+  "production_contracts_changed": 0,
+  "paid_model_calls": 0,
+  "note": "All authenticated screenshots use disposable synthetic data. Hosted captures use public pages only."
+}

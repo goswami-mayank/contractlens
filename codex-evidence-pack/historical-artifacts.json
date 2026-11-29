@@ -1,0 +1,37 @@
+[
+  {
+    "path": "screenshots/historical-baseline/dashboard.png",
+    "source_commit": "d0436caab9f1cb470676829f68a71efbeeb49360",
+    "source_path": "docs/screenshots/dashboard.png",
+    "provenance": "historical baseline, not a fresh verification",
+    "sha256": "90c6e4dd7ffbe8a11fa5bd09bcbec2d2ef1ce7c403bdb47604e7dd950dd3cb47"
+  },
+  {
+    "path": "screenshots/historical-baseline/contract-library.png",
+    "source_commit": "d0436caab9f1cb470676829f68a71efbeeb49360",
+    "source_path": "docs/screenshots/contract-library.png",
+    "provenance": "historical baseline, not a fresh verification",
+    "sha256": "32740e505d8a755e39b583e3fb77295c7866fe7c86e9a42742cb7db8bc79cce6"
+  },
+  {
+    "path": "screenshots/historical-baseline/contract-review.png",
+    "source_commit": "d0436caab9f1cb470676829f68a71efbeeb49360",
+    "source_path": "docs/screenshots/contract-review.png",
+    "provenance": "historical baseline, not a fresh verification",
+    "sha256": "1a35efe3cea5aaaba17a538b870548001649f728d20ada091b25c9c662f41d15"
+  },
+  {
+    "path": "screenshots/historical-baseline/risk-register.png",
+    "source_commit": "d0436caab9f1cb470676829f68a71efbeeb49360",
+    "source_path": "docs/screenshots/risk-register.png",
+    "provenance": "historical baseline, not a fresh verification",
+    "sha256": "291149dfedaf79c7c61806d31f798d585c0c48f9962487eb9ff88fd50e2f6d69"
+  },
+  {
+    "path": "screenshots/historical-baseline/comparison.png",
+    "source_commit": "d0436caab9f1cb470676829f68a71efbeeb49360",
+    "source_path": "docs/screenshots/comparison.png",
+    "provenance": "historical baseline, not a fresh verification",
+    "sha256": "9be868c02a47ff29a46c35c452b5b4200d3dea3b5c595ad75221bc88d307d8c8"
+  }
+]

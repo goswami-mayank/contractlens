@@ -1,0 +1,5 @@
+Command: .\.venv\Scripts\python.exe .\codex-evidence-pack\review_changes.py
+Started (Asia/Calcutta): 2026-11-29T16:33:35+05:30
+Exit code: 0
+
+Source change review and test-case inventory generated.

@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="66.239" timestamp="2026-11-29T16:31:04.534430+05:30"><testcase classname="tests.test_supabase_live" name="test_real_supabase_database_storage_vault_and_api" time="66.199" /></testsuite></testsuites>

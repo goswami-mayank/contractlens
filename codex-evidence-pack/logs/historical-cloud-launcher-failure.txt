@@ -1,0 +1,106 @@
+Historical runtime messages retained from the failed launcher deployment. Not a current failure.
+
+To use the fastapi command, please install "fastapi[standard]":
+Traceback (most recent call last):
+
+	pip install "fastapi[standard]"
+
+  File "/app/.venv/bin/fastapi", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/fastapi/cli.py", line 12, in main
+    raise RuntimeError(message)  # noqa: B904
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: To use the fastapi command, please install "fastapi[standard]":
+
+	pip install "fastapi[standard]"
+
+To use the fastapi command, please install "fastapi[standard]":
+Traceback (most recent call last):
+
+	pip install "fastapi[standard]"
+
+  File "/app/.venv/bin/fastapi", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/fastapi/cli.py", line 12, in main
+    raise RuntimeError(message)  # noqa: B904
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: To use the fastapi command, please install "fastapi[standard]":
+
+	pip install "fastapi[standard]"
+
+To use the fastapi command, please install "fastapi[standard]":
+Traceback (most recent call last):
+
+	pip install "fastapi[standard]"
+  File "/app/.venv/bin/fastapi", line 10, in <module>
+    sys.exit(main())
+
+             ^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/fastapi/cli.py", line 12, in main
+    raise RuntimeError(message)  # noqa: B904
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: To use the fastapi command, please install "fastapi[standard]":
+
+	pip install "fastapi[standard]"
+
+To use the fastapi command, please install "fastapi[standard]":
+Traceback (most recent call last):
+
+	pip install "fastapi[standard]"
+  File "/app/.venv/bin/fastapi", line 10, in <module>
+    sys.exit(main())
+
+             ^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/fastapi/cli.py", line 12, in main
+    raise RuntimeError(message)  # noqa: B904
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: To use the fastapi command, please install "fastapi[standard]":
+
+	pip install "fastapi[standard]"
+
+To use the fastapi command, please install "fastapi[standard]":
+
+	pip install "fastapi[standard]"
+
+Traceback (most recent call last):
+  File "/app/.venv/bin/fastapi", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/fastapi/cli.py", line 12, in main
+    raise RuntimeError(message)  # noqa: B904
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: To use the fastapi command, please install "fastapi[standard]":
+
+	pip install "fastapi[standard]"
+
+To use the fastapi command, please install "fastapi[standard]":
+Traceback (most recent call last):
+
+	pip install "fastapi[standard]"
+  File "/app/.venv/bin/fastapi", line 10, in <module>
+    sys.exit(main())
+
+             ^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/fastapi/cli.py", line 12, in main
+    raise RuntimeError(message)  # noqa: B904
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: To use the fastapi command, please install "fastapi[standard]":
+
+	pip install "fastapi[standard]"
+
+To use the fastapi command, please install "fastapi[standard]":
+Traceback (most recent call last):
+
+	pip install "fastapi[standard]"
+
+  File "/app/.venv/bin/fastapi", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/app/.venv/lib/python3.12/site-packages/fastapi/cli.py", line 12, in main
+    raise RuntimeError(message)  # noqa: B904
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: To use the fastapi command, please install "fastapi[standard]":
+
+	pip install "fastapi[standard]"
