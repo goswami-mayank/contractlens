@@ -9,3 +9,6 @@ data/
 *.log
 test-results/
 playwright-report/
+.fastapicloud/
+build/
+*.egg-info/

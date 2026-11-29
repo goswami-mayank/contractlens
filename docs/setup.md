@@ -77,9 +77,11 @@ Remove-Item Env:CL_TEST_CLOUD
 
 Database fixtures create unique disposable schemas and drop them afterward. The live integration test uses synthetic TXT/PDF objects and deletes them afterward; it also checks public-table RLS, the audit trigger, Vault retrieval, private object access, PDF previews and reports. Production tenant records are not changed. The optional screenshot script still requires demo seeding.
 
-## Later: deploy to FastAPI Cloud
+## FastAPI Cloud deployment
 
-The checked-in `pyproject.toml` declares `app.main:app` as the FastAPI entrypoint. Do not upload `.env`, `data`, `.venv` or test outputs; `.gitignore` excludes them. Supabase holds durable database rows and documents independently of the application filesystem.
+The application is hosted at **https://contractlens.fastapicloud.dev**. The Supabase project is attached through FastAPI Cloud?s native integration, which supplies the encrypted `SUPABASE_DATABASE_URL`. The OpenAI key stays in Supabase Vault; `OPENAI_MODEL_NAME` stays in the cloud environment.
+
+The checked-in `pyproject.toml` declares `app.main:app` as the FastAPI entrypoint and explicitly packages `app`/`scripts` with templates and static assets. Runtime dependencies include `fastapi[standard]` for the cloud launcher. Do not upload `.env`, `data`, `.venv` or test outputs; `.gitignore` excludes them. `.fastapicloudignore` also excludes tests, documentation, source PDFs, and prompt drafts from uploads. The local `.fastapicloud` app link and build artifacts stay out of Git. Supabase holds durable database rows and documents independently of the application filesystem.
 
 Before deployment, apply migrations once using the setup command. Configure these server-side FastAPI Cloud environment variables: `APP_ENV=production`, a strong persistent `APP_SECRET_KEY`, `SEED_DEMO=false`, the three Supabase credentials above, the bucket, and your model settings. Keep `OPENAI_KEY_SOURCE=vault`; the cloud host does not need a second OpenAI key. Production sessions require HTTPS. [Environment variables](https://fastapicloud.com/docs/builds-and-deployments/environment-variables/).
 
@@ -91,4 +93,4 @@ Install the deployment CLI when ready:
 .venv\Scripts\fastapi deploy
 ```
 
-The current job executor and login throttle require **one application process/instance**. Configure hosting accordingly; before enabling multiple instances/autoscaling, replace the executor with a durable distributed job queue and move throttling to a shared store. This change prepares persistence and configuration; it does not deploy an application or provision those distributed services. [FastAPI entrypoint configuration](https://fastapicloud.com/docs/builds-and-deployments/configuring-fastapi/), [migrations and deployments](https://fastapicloud.com/docs/builds-and-deployments/database-migrations/).
+The current job executor and login throttle require **one application process/instance**. Configure hosting accordingly; before enabling multiple instances/autoscaling, replace the executor with a durable distributed job queue and move throttling to a shared store. The current Hobby deployment uses minimum 0 and maximum 1 replica, so it scales to zero when idle. Distributed job and rate-limit services are not provisioned. [FastAPI entrypoint configuration](https://fastapicloud.com/docs/builds-and-deployments/configuring-fastapi/), [migrations and deployments](https://fastapicloud.com/docs/builds-and-deployments/database-migrations/).

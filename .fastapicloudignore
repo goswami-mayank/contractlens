@@ -1,0 +1,13 @@
+# Runtime code and templates only; credentials are configured through cloud secrets.
+.env
+.env.*
+data/
+.venv/
+.fastapicloud/
+tests/
+docs/
+*.pdf
+prompt.md
+master-prompt.md
+test-results/
+playwright-report/

@@ -2,6 +2,8 @@
 
 A contract intelligence app backed by Supabase PostgreSQL, private Storage, and Vault for uploading agreements, exploring clauses, reviewing risks, comparing versions, and tracking obligations. Includes 100 fictional demo contracts.
 
+Live application: **https://contractlens.fastapicloud.dev**. Hosting uses the existing Supabase project, private document bucket, and Vault secret.
+
 ## Run locally
 
 From the `contractlens` root directory, use PowerShell:
