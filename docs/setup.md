@@ -1,18 +1,36 @@
-# Supabase setup and FastAPI Cloud preparation
+﻿# Set up and run ContractLens
 
-The app runs locally against Supabase PostgreSQL, a private Supabase Storage bucket, and Supabase Vault. Existing session authentication stays in FastAPI. Supabase Auth and browser database credentials are not used.
+This guide runs the app locally with Supabase, then explains optional migration, testing and deployment. Start from the repository root in PowerShell. See the [documentation guide](README.md) for other guides.
 
-## Configure
+```mermaid
+flowchart TD
+    Python[Install Python and dependencies] --> Config[Create local configuration]
+    Config --> Supabase[Add Supabase credentials and Vault secret]
+    Supabase --> Setup[Apply migrations and verify private storage]
+    Setup --> Run[Start the app]
+    Run --> Workspace[Create a workspace and upload a test agreement]
+```
 
-Install dependencies with Python 3.11+ (3.12+ recommended):
+## 1. Install Python and dependencies
+
+Use Python **3.11 or 3.12**, as declared in `pyproject.toml`.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.lock.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
+```
+
+Use the virtual environment commands below so you do not need to activate it separately.
+
+## 2. Create the local configuration file
+
+Create `.env` only if it does not already exist:
+
+```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Set these values in the ignored `.env` file:
+Keep existing values. Add the following settings using your own project details. These are placeholders, not working credentials.
 
 ```dotenv
 SUPABASE_DATABASE_URL=postgresql+psycopg://postgres.PROJECT_REF:ENCODED_PASSWORD@POOLER_HOST:5432/postgres?sslmode=require
@@ -26,71 +44,154 @@ OPENAI_MODEL_NAME=YOUR_MODEL
 SEED_DEMO=false
 ```
 
-Copy the exact PostgreSQL URI from Supabase **Connect**. The session pooler (port 5432) works over IPv4. The transaction pooler (port 6543) is also supported; prepared statements are disabled. Percent-encode password characters in the URI. Do not add Prisma-specific `pgbouncer=true` to a psycopg URI. The server enforces TLS for Supabase connections. API keys cannot replace the PostgreSQL password. [Supabase connection documentation](https://supabase.com/docs/guides/database/connecting-to-postgres).
+| Setting | What to provide |
+| --- | --- |
+| `SUPABASE_DATABASE_URL` | PostgreSQL connection URI from Supabase **Connect** |
+| `SUPABASE_URL` | Your Supabase project URL |
+| `SUPABASE_SECRET_KEY` | Server-side key used for private Storage access |
+| `SUPABASE_STORAGE_BUCKET` | Private bucket name; the default is shown above |
+| `OPENAI_MODEL_NAME` | Shared model for analysis, metadata, Q&A and OCR |
 
-`OPENAI_MODEL_NAME` stays in the environment because it is not a secret. Analysis, metadata extraction, Q&A and OCR use that shared model. Leave `OCR_MODEL` blank to inherit it, or set an explicit vision-capable OCR override. The older `OPENAI_MODEL` alias remains supported.
+Use the PostgreSQL owner URI for initial setup. Encode special characters in the password portion of the URI. An API key cannot replace the database password. The session pooler on port 5432 supports IPv4; the transaction pooler on port 6543 is also supported. Prepared statements are disabled by the app. Supabase connections require TLS. Do not add Prisma's `pgbouncer=true` setting to a psycopg URI.
 
-In Supabase Vault, store the OpenAI API key with the exact name `OPENAI_API_KEY`. The extension is **`supabase_vault`**, installed in PostgreSQL by migration 0002; there is no Python package of that name to install. The backend reads only the named secret from `vault.decrypted_secrets` at startup and keeps its value in memory. A missing secret or permission error stops startup. `OPENAI_KEY_SOURCE=env` explicitly enables using `.env`/environment `OPENAI_API_KEY` instead. [Vault documentation](https://supabase.com/docs/guides/database/vault).
+Keep credentials in `.env` or server environment settings. Never put them in browser code or Git. The app connects to the configured Supabase project; it does not start a local database.
 
-Use the PostgreSQL owner URI for setup. Migration 0002 enables RLS without browser policies on all app tables and the migration version table. The backend owner bypasses RLS; existing FastAPI organization/role checks enforce tenant access. A separate runtime database role must have intentionally configured backend privileges and RLS bypass, including access to the named Vault secret. Never give these credentials to frontend code. Publishable keys and JWKS URLs are not required by this authentication flow.
+## 3. Store the OpenAI key in Vault
 
-```powershell
-.venv\Scripts\python -m scripts.setup_supabase
-.venv\Scripts\python run.py
+In your Supabase project's Vault, save the OpenAI API key with the exact name **`OPENAI_API_KEY`**. The model name stays in `.env` because it is ordinary configuration.
+
+```mermaid
+flowchart LR
+    Key[OpenAI key stored in Vault] --> Server[Backend reads named secret at startup]
+    Server --> Memory[Key stays in server memory]
+    Memory --> Provider[Configured OpenAI requests]
 ```
 
-Setup applies Alembic migrations, installs Vault, creates or verifies a **private** document bucket, and verifies access to the OpenAI secret without displaying it. It does not overwrite an existing secret or silently make a public bucket private. Original files are uploaded to that bucket; authorized backend downloads/previews read Supabase objects. A server restart needs no local file cache.
+The PostgreSQL extension is called `supabase_vault`. Migration `0002` installs it; there is no Python package of that name to install. The server reads the named entry from `vault.decrypted_secrets`. A missing secret or denied access stops startup.
 
-Open **http://127.0.0.1:8000**. Create a workspace or sign in with an existing migrated account. Signup stores a normalized email and Argon2 password hash in `users`, plus the existing profile, organization and role fields. Login checks that hash and establishes the existing signed session. Passwords are never stored as plaintext or returned from APIs. Demo seeding is off by default; `SEED_DEMO=true` explicitly creates the shared fictional portfolio in development.
+Analysis, metadata extraction, Q&A and OCR share `OPENAI_MODEL_NAME`. Leave `OCR_MODEL` blank to inherit it, or choose a separate vision-capable OCR model. The older `OPENAI_MODEL` alias is still supported.
 
-## Preserve an existing local installation
+Using an environment API key requires explicitly setting `OPENAI_KEY_SOURCE=env` and providing `OPENAI_API_KEY` on the server. Vault remains the default.
 
-The migration helper preserves identifiers, organizations, users/password hashes, contract analysis, audit history and original files. It reads the source without modifying it. Stop application writes during migration. The default command checks files, checksums and identifier collisions without copying anything:
+## 4. Initialize the intended Supabase project
+
+Run this when setting up the project or applying migrations. It changes the database and may create the storage bucket; it is not a routine read-only check.
 
 ```powershell
-.venv\Scripts\python -m scripts.migrate_local_data
-.venv\Scripts\python -m scripts.migrate_local_data --apply
+.\.venv\Scripts\python.exe -m scripts.setup_supabase
 ```
 
-The default source is the old project-owned PostgreSQL cluster. Use `--source sqlite` only when the SQLite installation is the intended source; do not merge both installations blindly. The helper validates every original checksum, uploads immutable objects, and commits relational rows in one transaction. Matching rows/objects can be retried; conflicting identifiers stop the copy. If an interrupted copy uploaded objects before the database transaction committed, retry the same copy to reuse them. The app never starts or chooses either local source during ordinary startup.
+The command:
+
+1. Applies Alembic migrations.
+2. Installs the Vault extension through the migration.
+3. Creates or verifies the private document bucket.
+4. Checks access to the named OpenAI secret without displaying it.
+
+It does not overwrite a Vault secret or silently turn an existing public bucket into a private one.
+
+Migration `0002` enables row-level security (RLS) without browser policies on the application tables and migration version table. The backend owner bypasses RLS; FastAPI checks organization and role access. A separate runtime database role needs deliberately configured backend privileges, RLS bypass and access to the named Vault secret. Keep those credentials on the server. Supabase Auth, browser publishable keys and JWKS URLs are not needed for this login flow.
+
+## 5. Start the app and create a workspace
+
+```powershell
+.\.venv\Scripts\python.exe run.py
+```
+
+Open **http://127.0.0.1:8000**. Create a workspace or sign in with an existing migrated account. Signup stores a normalized email and an Argon2 password hash in PostgreSQL. Login verifies that hash and creates the app's signed session.
+
+Follow the [user guide](user_guide.md) for your first upload. Stop the server with `Ctrl+C`.
+
+Demo seeding is disabled by default. Set `SEED_DEMO=true` only if you want the shared fictional development portfolio. Keep it disabled in production. Originals stay in private Supabase Storage, so a server restart does not need a local file cache.
+
+## 6. Optional: move an older local installation
+
+Skip this section for a new workspace. Use it only when an older local installation is the intended data source.
+
+```mermaid
+flowchart TD
+    Stop[Stop application writes] --> Check[Run migration checks without copying]
+    Check --> Clean{Files, checksums and IDs valid?}
+    Clean -->|No| Fix[Resolve reported conflicts]
+    Fix --> Check
+    Clean -->|Yes| Apply[Run again with --apply]
+    Apply --> Storage[Upload preserved originals]
+    Storage --> Rows[Commit database rows in one transaction]
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.migrate_local_data
+.\.venv\Scripts\python.exe -m scripts.migrate_local_data --apply
+```
+
+The first command only checks files, checksums and identifier collisions. The helper reads the source without changing it and preserves IDs, organizations, users/password hashes, analysis, audit history and originals.
+
+The default source is the old project-owned PostgreSQL cluster. Add `--source sqlite` only when that SQLite installation is the intended source. Do not merge both sources blindly.
+
+Matching rows and objects can be retried. Conflicting IDs stop the copy. If a copy stops after uploading objects but before committing rows, retry the same copy to reuse those objects. Ordinary app startup never selects either old local source.
 
 ## Verification
 
-Install the browser once, then run the isolated tests:
+### 7. Run isolated tests
+
+Install Chromium once, then run the suite:
 
 ```powershell
-.venv\Scripts\python -m playwright install chromium
-.venv\Scripts\python -m pytest
+.\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe -m pytest
+git diff --check
 ```
 
-The default suite uses temporary SQLite databases/files and mocks external services. It includes Chromium signup, login rejection/success, logout, upload, analysis, download, clause review, main pages and mobile navigation. No paid model calls are made.
+Default tests use temporary SQLite databases and local files, with external services mocked. They cover backend/security behavior and browser signup, login, logout, upload, document review, main pages and mobile navigation. They do not make paid model calls.
 
-To verify Supabase PostgreSQL plus a live private-storage/Vault workflow:
+### 8. Optional: test live Supabase services
+
+These checks create disposable schemas and synthetic storage objects, then clean them up. They do not change production tenant records. Use the intended test configuration.
 
 ```powershell
 $env:CL_TEST_DATABASE='postgres'
 $env:CL_TEST_CLOUD='1'
-.venv\Scripts\python -m pytest
-Remove-Item Env:CL_TEST_DATABASE
-Remove-Item Env:CL_TEST_CLOUD
+try {
+    .\.venv\Scripts\python.exe -m pytest
+} finally {
+    Remove-Item Env:CL_TEST_DATABASE
+    Remove-Item Env:CL_TEST_CLOUD
+}
 ```
 
-Database fixtures create unique disposable schemas and drop them afterward. The live integration test uses synthetic TXT/PDF objects and deletes them afterward; it also checks public-table RLS, the audit trigger, Vault retrieval, private object access, PDF previews and reports. Production tenant records are not changed. The optional screenshot script still requires demo seeding.
+The live checks cover PostgreSQL, RLS, the audit trigger, Vault retrieval, private object access, PDF previews and reports. Passing these checks does not by itself prove that a real model request works. Record actual OCR or AI requests separately when testing them.
 
-## FastAPI Cloud deployment
+The optional `scripts.capture_screenshots` command needs a running app with demo seeding enabled. See [coverage](coverage.md) for verification limits.
 
-The application is hosted at **https://contractlens.fastapicloud.dev**. The Supabase project is attached through FastAPI Cloud?s native integration, which supplies the encrypted `SUPABASE_DATABASE_URL`. The OpenAI key stays in Supabase Vault; `OPENAI_MODEL_NAME` stays in the cloud environment.
+## 9. Deploy to FastAPI Cloud
 
-The checked-in `pyproject.toml` declares `app.main:app` as the FastAPI entrypoint and explicitly packages `app`/`scripts` with templates and static assets. Runtime dependencies include `fastapi[standard]` for the cloud launcher. Do not upload `.env`, `data`, `.venv` or test outputs; `.gitignore` excludes them. `.fastapicloudignore` also excludes tests, documentation, source PDFs, and prompt drafts from uploads. The local `.fastapicloud` app link and build artifacts stay out of Git. Supabase holds durable database rows and documents independently of the application filesystem.
+The linked application is **https://contractlens.fastapicloud.dev**. Use the existing app link when deploying.
 
-Before deployment, apply migrations once using the setup command. Configure these server-side FastAPI Cloud environment variables: `APP_ENV=production`, a strong persistent `APP_SECRET_KEY`, `SEED_DEMO=false`, the three Supabase credentials above, the bucket, and your model settings. Keep `OPENAI_KEY_SOURCE=vault`; the cloud host does not need a second OpenAI key. Production sessions require HTTPS. [Environment variables](https://fastapicloud.com/docs/builds-and-deployments/environment-variables/).
+```mermaid
+flowchart TD
+    Checks[Run appropriate tests] --> Migrations[Apply migrations to the intended database]
+    Migrations --> Config[Set production environment variables]
+    Config --> Deploy[Deploy the linked FastAPI Cloud app]
+    Deploy --> Verify[Verify health, login, assets and HTTPS security]
+```
 
-Install the deployment CLI when ready:
+Before deploying:
+
+1. Apply migrations with the setup command from step 4.
+2. Set `APP_ENV=production`, a strong persistent `APP_SECRET_KEY`, and `SEED_DEMO=false`.
+3. Configure the Supabase URL, server storage key, bucket and model settings on the server. The native Supabase integration supplies encrypted `SUPABASE_DATABASE_URL`.
+4. Keep `OPENAI_KEY_SOURCE=vault`; a second OpenAI key is not needed on the host.
+5. Keep one application worker and a maximum of one hosting replica. The current executor and login throttle are local to one process.
+
+The package declares `app.main:app`, includes templates/static assets and retains `fastapi[standard]` for the launcher. Install the tested dependencies from step 1, then use:
 
 ```powershell
-.venv\Scripts\python -m pip install "fastapi[standard]"
-.venv\Scripts\fastapi login
-.venv\Scripts\fastapi deploy
+.\.venv\Scripts\fastapi.exe login
+.\.venv\Scripts\fastapi.exe deploy
 ```
 
-The current job executor and login throttle require **one application process/instance**. Configure hosting accordingly; before enabling multiple instances/autoscaling, replace the executor with a durable distributed job queue and move throttling to a shared store. The current Hobby deployment uses minimum 0 and maximum 1 replica, so it scales to zero when idle. Distributed job and rate-limit services are not provisioned. [FastAPI entrypoint configuration](https://fastapicloud.com/docs/builds-and-deployments/configuring-fastapi/), [migrations and deployments](https://fastapicloud.com/docs/builds-and-deployments/database-migrations/).
+After deployment, verify `/health`, login rendering, static assets and production security behavior over HTTPS. The documented hosting configuration allows scaling to zero with a maximum of one replica. Distributed jobs and shared throttling must be added before enabling multiple instances.
+
+`.gitignore` and `.fastapicloudignore` keep secrets, local data and build/test outputs out of Git or deployment uploads as appropriate. The cloud ignore file also excludes documentation, source PDFs and prompt drafts. The local `.fastapicloud` app link stays out of Git. Database rows and original documents persist in Supabase independently of the app filesystem.
+
+Review [security](security.md) before storing sensitive agreements.

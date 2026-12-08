@@ -1,26 +1,76 @@
-# Implementation coverage and verification limits
+﻿# Features, limits and verification
 
-The platform integrates the core definition-of-done journey: login/registration, upload, extraction, clauses, deterministic risk and missing-protection checks, cross-clause interaction, comparisons, obligations, source-backed Q&A, separate human decisions, audit events, reports and real database metrics. It runs locally with PostgreSQL, FastAPI, Jinja2 and vanilla JavaScript. Demo artifacts are fictional and their findings are derived by the same analysis pipeline.
+Use this page to understand what ContractLens supports and what still needs human review or further development. Start with the [user guide](user_guide.md) for the normal workflow, or the [documentation guide](README.md) for all guides.
 
-| Area | Implemented | Further work / qualification |
-|---|---|---|
-| Ingestion | PDF, DOCX, TXT, XLSX; versions/checksums/validation | Legacy DOC requires external conversion; no antivirus connector |
-| OCR | GPT-5-mini per low-text PDF page; visible original preview | OCR output needs verification; no guaranteed character accuracy or OCR confidence estimate |
-| Metadata | Explicit field patterns with evidence and NOT_FOUND | English-oriented patterns do not cover all natural-language date/entity forms |
-| Clauses | 50-category configurable code taxonomy, exact offsets/pages | Complex unnumbered layouts/tables need semantic extraction improvements |
-| Risk | Deterministic patterns, capped factor score, optional validated AI findings | Not an exhaustive legal risk detector; policy/score configuration is narrower than the enterprise blueprint |
-| Conflicts | Payment, liability, ownership, law, renewal/termination and retention interactions | Scope-sensitive reasoning still needs reviewer or semantic analysis |
-| Policies | Versioned organizational checklist, contract-type/data context | Jurisdiction labels are context; no verified statutory rules or jurisdiction-dependent legal engine |
-| Comparison | Structural alignment, exact changes, changed numeric terms | No automatic preferred-position ranking, cross-document amendment precedence or rendered redline export |
-| Q&A | Authorized evidence search, optional AI synthesis, persisted conversations | UI history browsing and complex portfolio aggregate questions remain API/product extensions |
-| Obligations | Express commitment/notice patterns, owners/status/date editing | No notification delivery or scheduled monitor; non-renewal relative dates remain conditional |
-| Review | Separate decisions/comments/severity, escalation, reopen/approval gate | No reviewer assignment, SLA engine, email approval or electronic signature |
-| Analytics | Live inventory, values by currency, risk, departments, types, expirations/statuses | No currency conversion or invented financial exposure; review-duration analytics need assignment events |
-| Security | Tenant-filtered queries, role gates, CSRF, session invalidation, escaping, private files, immutable audit trigger | No RLS, SSO/MFA/reset flows, per-contract matters, malware scanner or application encryption |
-| Retrieval | PostgreSQL full-text/lexical matching; optional JSON-vector fusion | No pgvector index; bounded local candidate ranking requires scaling work |
-| Jobs | Single background worker, status/history/snapshots, restart/retry/idempotency | No distributed claims, true graph-checkpoint resume or multi-worker guarantees |
-| Production | Migrations, environment setup, native PostgreSQL, documentation | Broader end-to-end/load testing and a deployment security review are outstanding |
+## 1. Understand the supported journey
 
-All 25 scenarios have concrete synthetic contracts and traceable review paths. Scenario specificity is strongest for deterministic payment/liability/law/retention conflicts, renewal, broad indemnity, subcontracting and prompt-injection detection. Qualitative drafting issues rely on configured pattern coverage and optional AI review; scenario labels are not a guarantee that every issue will be detected. The system does not claim that a missing extractor result proves contractual absence or legal noncompliance.
+```mermaid
+flowchart TD
+    Login[Register or sign in] --> Upload[Upload an agreement]
+    Upload --> Extract[Extract pages, clauses and metadata]
+    Extract --> Analyze[Find risks, missing protections and obligations]
+    Analyze --> Review[Check evidence and record human decisions]
+    Review --> Compare[Compare revisions when needed]
+    Compare --> Track[Track obligations and export reports]
+```
 
-Live OCR integration and evidence-backed answer synthesis were tested with synthetic source material. The automated suite has 37 tests passing on both SQLite and isolated PostgreSQL schemas. Live HTTP checks passed for all 14 workspace pages, contract detail, 12 report format combinations and six PDF/DOCX scenario downloads. Playwright Chromium subsequently verified demo login, five screenshot views, version comparison, mobile navigation and absence of JavaScript errors. Captures are in `docs/screenshots`; this is focused browser verification rather than exhaustive end-to-end coverage.
+These steps use stored database records and preserved originals. Demo contracts are fictional, but their findings use the same analysis pipeline.
+
+## 2. Check document and analysis limits
+
+| Area | Available now | Limit to keep in mind |
+| --- | --- | --- |
+| Upload | PDF, DOCX, TXT and XLSX; file checks, hashes and versions | Convert legacy DOC first; no antivirus connector |
+| OCR | Reads low-text PDF pages with the configured shared model or OCR override | Requires vision support and provider access; text must be checked against the original; no guaranteed accuracy or confidence estimate |
+| Metadata | Pattern-based fields with evidence, financial amount roles and bounded AI fallback | English-oriented patterns do not cover every date or entity format; a missing result does not prove a term is absent |
+| Clauses | Configurable taxonomy of 50 categories, source offsets and pages | Complex unnumbered layouts and tables need better semantic extraction |
+| Risk | Rule checks, capped factor score and optional AI findings with validated evidence | Does not detect every legal risk; policy and score controls are narrower than the enterprise blueprint |
+| Conflicts | Checks interactions involving payment, liability, ownership, law, renewal/termination and retention | Meaning can depend on scope and context; reviewer or AI analysis may still be needed |
+| Policies | Versioned organization checklists with contract-type and data context | Jurisdiction labels provide context; no verified statutory or jurisdiction-specific legal engine |
+
+For example, a supplier agreement may contain both a payment cap and an insurance limit. Extraction tries to keep their roles separate. A reviewer should still inspect the cited text before treating either amount as the contract value.
+
+## 3. Check workflow and platform limits
+
+| Area | Available now | Further work |
+| --- | --- | --- |
+| Comparison | Aligns clauses and shows exact text and numeric changes | No preferred-position ranking, amendment-precedence engine or rendered redline export |
+| Q&A | Authorized source search, optional AI explanation and stored conversations | UI history browsing and complex portfolio aggregate questions need extensions |
+| Obligations | Commitment/notice patterns; editable owners, status and dates | No notification delivery or scheduled monitor; relative deadlines stay conditional |
+| Review | Separate decisions, comments and severity; escalation, reopening and approval gate | No reviewer assignment, SLA engine, email approval or electronic signature |
+| Analytics | Live inventory, values by currency, risks, departments, types, expirations and statuses | No currency conversion or invented financial exposure; review-duration metrics need assignment events |
+| Security | Organization/role checks, RLS enabled, CSRF, session invalidation, escaping, private originals and audit trigger | No SSO/MFA/reset flows, per-contract matter access, malware scanner or application-level encryption; backend authorization remains essential |
+| Retrieval | PostgreSQL full-text/keyword search and optional embedding ranking | No pgvector index; bounded candidate ranking needs scaling work |
+| Jobs | Single background executor, history, snapshots, restart recovery and retries | No distributed job claims, exact graph-checkpoint resume or multi-worker guarantees |
+| Deployment | Supabase persistence, migrations, packaging and linked FastAPI Cloud deployment flow | Keep one worker and at most one replica; broader load testing and deployment security review remain necessary |
+
+See [architecture](architecture.md) for implementation details and [security](security.md) for operational protections.
+
+## 4. Use demo scenarios as examples
+
+The Demo Center has 25 synthetic scenarios with traceable review paths. Coverage is strongest for rule-based payment, liability, law and retention conflicts, renewal, broad indemnity, subcontracting and prompt-injection detection.
+
+Qualitative drafting issues depend on configured patterns and optional AI review. A scenario label does not guarantee that every issue is detected. A missing extraction result does not prove contractual absence or legal noncompliance.
+
+## 5. Read verification results with their scope
+
+```mermaid
+flowchart TD
+    Change[Make a change] --> Isolated[Run relevant isolated tests]
+    Isolated --> Browser[Check browser workflows when affected]
+    Browser --> Live{Are live service checks needed?}
+    Live -->|Yes| Cloud[Opt in to disposable Supabase checks]
+    Live -->|No| Report[Record results and remaining limits]
+    Cloud --> Report
+    Model[If real AI or OCR is tested, record it separately] --> Report
+```
+
+| Check | What it can establish | What it does not establish |
+| --- | --- | --- |
+| Default pytest suite | Backend, security and document behavior with disposable test data and mocked services | Live Supabase connectivity or real model behavior |
+| Chromium checks | The browser workflows exercised by those tests | Every browser, screen size or possible user journey |
+| Opt-in live Supabase checks | Database, Vault and private storage integration using disposable schemas/objects | Real AI quality or exhaustive production readiness |
+| Explicit live AI/OCR checks | Provider behavior for the synthetic inputs actually tested | Guaranteed correctness on other agreements |
+| Screenshots | Visual appearance of captured screens; existing captures are in `docs/screenshots` | Current functional correctness or a complete regression pass |
+
+Earlier project notes reported synthetic live OCR/Q&A checks, workspace/report/download HTTP checks and focused Chromium checks. Those are historical observations, not a current test result. Rerun the commands in [setup verification](setup.md#verification) and report the actual result for the change being reviewed. A fixed test count in documentation should not be treated as the current suite size.
